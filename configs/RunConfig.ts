@@ -59,7 +59,11 @@ class RunConfig {
             return defaultValue;
         }
         const number = parseInt(raw, 10);
-        return Number.isNaN(number) ? defaultValue : number;
+        if (Number.isNaN(number)) {
+            // A typo must not turn into a count of 0 and a test that checks nothing.
+            throw new Error("Run setting \"" + key + "\" must be a number but is \"" + raw + "\"");
+        }
+        return number;
     }
 }
 

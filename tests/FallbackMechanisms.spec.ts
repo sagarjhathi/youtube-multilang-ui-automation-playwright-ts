@@ -5,6 +5,7 @@ import { LoopGuard } from "../utils/LoopGuard";
 import { softCheck, stopCollecting } from "../utils/SoftChecks";
 import { allowedVersions, removeOptionalEntries } from "../utils/LanguageChecks";
 import { readJson, readJsonByName } from "../utils/ReadJSON";
+import GenericUtility from "../utils/GenericUtility";
 import YtLandingPage from "../pages/YtLandingPage";
 import { attachShot, cleanName } from "../utils/Evidence";
 
@@ -677,6 +678,35 @@ test("D5 the country tests are named after the first and last country of their h
     ];
     for (const name of expected) {
         expect(spec, "the spec has no country test named " + name + " (the data file or the middle of the list changed: rename the test)").toContain('test("' + name.replace(/ /g, "") + '"');
+    }
+});
+
+test("D6 a count that is not a number, or below 1 while run-for-all is off, stops with an error that names the key", async ({ page }) => {
+    const genericUtility = new GenericUtility(page);
+    const keys = ["IS_CRON", "runForAllLanguages", "languageCount", "runForAllLocations", "locationCount"];
+    const saved = keys.map(key => process.env[key]);
+    try {
+        process.env.IS_CRON = "false";
+        process.env.runForAllLanguages = "false";
+        process.env.runForAllLocations = "false";
+
+        process.env.locationCount = "abc";
+        expect(() => genericUtility.locationCountToRun(111), "a typo must not become a count").toThrow('"locationCount" must be a number but is "abc"');
+        process.env.languageCount = "0";
+        expect(() => genericUtility.languageCountToRun(53), "0 would check nothing").toThrow('"languageCount" must be 1 or more');
+
+        process.env.locationCount = "1";
+        process.env.languageCount = "3";
+        expect(genericUtility.locationCountToRun(111)).toBe(1);
+        expect(genericUtility.languageCountToRun(53)).toBe(3);
+
+        process.env.runForAllLocations = "true";
+        process.env.locationCount = "0";
+        expect(genericUtility.locationCountToRun(111), "the count is ignored when run-for-all is on").toBe(111);
+    } finally {
+        keys.forEach((key, i) => {
+            if (saved[i] === undefined) delete process.env[key]; else process.env[key] = saved[i];
+        });
     }
 });
 

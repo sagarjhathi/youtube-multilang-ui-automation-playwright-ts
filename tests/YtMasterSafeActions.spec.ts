@@ -314,6 +314,9 @@ test("verifyingCountryCodeOnLogo_Lithuania_to_Zimbabwe", async ({ page }) => {
     const middle = Math.ceil(locationCount / 2);
     const [start, end] = [middle, locationCount];
     console.log("Country codes, second half: locations " + start + " to " + (end - 1) + " of " + locationCount);
+    // With a very small count a half can be empty (count 1: the second half has no location). A skip with a reason is honest; a pass with 0 checks is not.
+    // The hub's problem box lists a skipped test as not passed, which is intended.
+    test.skip(start >= end, "Country codes, second half: no locations (" + locationCount + " in total)");
 
     const guard = new LoopGuard(page);
     for (let i = start; i < end && !guard.shouldStop(); i++) {

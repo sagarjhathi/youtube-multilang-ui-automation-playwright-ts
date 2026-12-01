@@ -78,6 +78,7 @@ class GenericUtility{
 
 		const runForAllLanguages:boolean = RunConfig.getBoolean("runForAllLanguages" + suffix, false);
 		const languageCount:number = RunConfig.getInt("languageCount" + suffix);
+		this.requireCountOfAtLeastOne(runForAllLanguages, "languageCount" + suffix, languageCount);
 
 		return this.resolveIterationCount(isCron, runForAllLanguages, languageCount, fullRowCount);
 	}
@@ -89,8 +90,16 @@ class GenericUtility{
 
 		const runForAllLocations:boolean = RunConfig.getBoolean("runForAllLocations" + suffix, false);
 		const locationCount:number = RunConfig.getInt("locationCount" + suffix);
+		this.requireCountOfAtLeastOne(runForAllLocations, "locationCount" + suffix, locationCount);
 
 		return this.resolveIterationCount(isCron, runForAllLocations, locationCount, fullRowCount);
+	}
+
+	/** A count below 1 would make the loop run zero times and the test pass having checked nothing, so it stops the test. Not needed when "run for all" is on (the count is ignored then). */
+	private requireCountOfAtLeastOne(runForAll:boolean, key:string, count:number):void {
+		if (!runForAll && count < 1) {
+			throw new Error("Run setting \"" + key + "\" must be 1 or more but is \"" + count + "\" (runForAll is off)");
+		}
 	}
 
 	/**

@@ -253,14 +253,14 @@ jobs:
           fi
 
       - name: Check out gh-pages
-        if: ${{ github.event_name != 'pull_request' && steps.pages_branch.outputs.exists == 'true' }}
+        if: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/master' && steps.pages_branch.outputs.exists == 'true' }}
         uses: actions/checkout@v7
         with:
           ref: gh-pages
           path: site
 
       - name: Start an empty site folder (first run only)
-        if: ${{ github.event_name != 'pull_request' && steps.pages_branch.outputs.exists != 'true' }}
+        if: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/master' && steps.pages_branch.outputs.exists != 'true' }}
         run: |
           mkdir site
           cd site
@@ -268,7 +268,7 @@ jobs:
           git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
 
       - name: Copy previous Allure history (for trend graphs)
-        if: ${{ github.event_name != 'pull_request' }}
+        if: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/master' }}
         run: |
           if [ -d site/allure/history ]; then
             cp -r site/allure/history allure-results/history
@@ -377,9 +377,9 @@ jobs:
             echo "ok=false" >> "$GITHUB_OUTPUT"
           fi
 
-      # Pull requests only build the reports; pushes to main or master and manual runs publish.
+      # Pull requests only build the reports; only runs on master publish (a manual run on another branch keeps its reports as artifacts, so it cannot replace the live hub).
       - name: Publish to gh-pages
-        if: ${{ github.event_name != 'pull_request' }}
+        if: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/master' }}
         run: |
           cd site
           if [ "${{ steps.canary.outputs.on }}" = "true" ]; then
@@ -451,7 +451,7 @@ jobs:
           lines=("**Report Publish - $JOB_STATUS**" "Tests job: $TESTS_RESULT")
           if [ -n "$problems" ]; then lines+=("Problems: $problems"); fi
           lines+=("Trigger: $EVENT" "Branch: $BRANCH" "Time: $timestamp" "[View Run]($RUN_URL)")
-          if [ "$EVENT" != "pull_request" ] && [ "$CANARY_RUN" != "true" ]; then
+          if [ "$EVENT" != "pull_request" ] && [ "$BRANCH" = "master" ] && [ "$CANARY_RUN" != "true" ]; then
             lines+=("[Report hub](https://$REPO_OWNER.github.io/$REPO_NAME/)")
           fi
 
