@@ -1,13 +1,13 @@
 # CLAUDE.md
 
-Project rules for every AI session in this repository (TypeScript + Playwright). This file is tracked in git, so a fresh clone starts with the rules. Facts were checked on 2026-11-22 against the repo, `git log`, `npx tsc --noEmit -p .` (clean) and `npx playwright test --list`. Anything not run or read is marked UNVERIFIED.
+Project rules for every AI session in this repository (TypeScript + Playwright). This file is tracked in git, so a fresh clone starts with the rules. Facts were first checked on 2026-11-22 (later lines carry their own dates, counts re-checked 2026-12-01) against the repo, `git log`, `npx tsc --noEmit -p .` (clean) and `npx playwright test --list`. Anything not run or read is marked UNVERIFIED. Facts that change (test counts, run results, branch list) live in `docs/STATUS.md`, not here; a number in this file says where and when it was checked.
 
 ## 0. Start-of-session habit
 
 1. Read this file.
-2. Read `docs/STATUS.md` and `docs/LESSONS.md`. Read `docs/DECISIONS.md` when you are about to change how something works.
-3. `docs/` is git-ignored (local notes only). If it is missing on this machine, say so and do not invent history; work from this file, the code and `git log`.
-4. Run `git status -sb` and `git log --oneline -5` yourself. Do NOT trust a status snapshot given at the start of a conversation; it can be stale.
+2. Read `docs/HANDOFF.md` (live state, uncommitted work, next step, traps; a `SessionStart` hook prints it), then `docs/STATUS.md` (counts, known issues, the backlog `B-n`). Scan the titles of `docs/LESSONS.md`; read `docs/DECISIONS.md` before you change how something works. The skill `session-start` does all of this and checks it against git. `docs/README.md` lists what to skip.
+3. `docs/` and `.claude/` are git-ignored (local notes only). If it is missing on this machine, say so and do not invent history; work from this file, the code and `git log`.
+4. Run `git status -sb` and `git log --oneline -5` yourself and compare with the "Verified at" line of `docs/HANDOFF.md` (hash, uncommitted files). Do NOT trust a status snapshot given at the start of a conversation, or the handoff, when git disagrees; fix the handoff first.
 
 ## 1. Project purpose
 
@@ -61,7 +61,8 @@ tests/YtMasterSafeActions.spec.ts  the 9 LIVE tests (run on CI in 4 shards)
 tests/FallbackMechanisms.spec.ts   37 OFFLINE tests on fake pages (no network)
 .github/workflows/playwright.yml   CI: offline-checks -> test (4 shards) -> merge-reports (+ notify-offline-failure)
 .github/pages/index.html           landing page of the report hub
-docs/                              GIT-IGNORED local notes: STATUS, DECISIONS, LESSONS and 30 older notes
+docs/                              GIT-IGNORED local notes: HANDOFF (live state), STATUS (counts, backlog), DECISIONS, LESSONS,
+                                   HISTORY (archive), README (read order) and the numbered older notes
 .claude/                           GIT-IGNORED local: settings.json, skills, agents
 ```
 
@@ -122,7 +123,7 @@ Machine notes: no `python`, `jq` or `gh` on the owner's PC; use `node` and `curl
 
 ## 6. Rules for agents
 
-1. Read docs/STATUS.md and docs/LESSONS.md at the start of every session (section 0).
+1. Do section 0 at the start of every session (skill `session-start`).
 2. Never guess. If unsure, search the code, run it, or ask. A command, path, number, version or date must come from something you read or ran.
 3. Run code and tests before claiming something works, and report the real output. Offline checks are cheap; a live run loads the real site: ask the owner first, then run one case only.
 4. Verify version-sensitive facts against official docs and cite them. If you did not look it up in this session, mark it UNVERIFIED.
@@ -131,9 +132,10 @@ Machine notes: no `python`, `jq` or `gh` on the owner's PC; use `node` and `curl
 7. Never run git commit or git push (settings deny them). Make the edit, show the diff or git status, let the owner commit. Read-only git is fine.
 8. Report what a CI run really did. A green run with skipped tests checked nothing. Always give passed / failed / skipped / broken counts and the skip reasons (skill assess-ci-run).
 9. Do not name a cause you did not see. Say "UNVERIFIED" or "likely", and say what you could not read (CI job logs need a login; the gh CLI may not be installed).
-10. Deferred work goes in docs/STATUS.md, Backlog section, with the date.
+10. Deferred work goes in docs/STATUS.md, Backlog, as `B-n | date | item | status`, in the same turn you decide to defer it.
 11. Porting: the other project is a separate repo and stack. Do not edit it from here. Write a prompt for its own session in ITS terms (skill port-to-java-prompt); never call files by this stack's names, never assume a file exists there.
-12. At the end of a session: update docs/STATUS.md (done, next step, known issues), add decisions to docs/DECISIONS.md and new lessons to docs/LESSONS.md, then tell the owner the changes are ready to review and commit.
+12. Checkpoint as you go (skill `handoff`): when you find something, the owner decides something, you defer something or you finish a step, record it in the same turn, before the next task: HANDOFF, STATUS backlog, DECISIONS, LESSONS. At the end of a session run the skill's wrap-up (real `git status`, counts from a run, stale-fact check of this file, twin ledger), then tell the owner what is ready to review and commit. Never write a number you did not read or run.
+13. A change that the twin (Java) should also get is a row in the HANDOFF twin sync ledger and a prompt from skill `port-to-java-prompt`; the twin's session reports back and the row is closed.
 
 ## 7. Do-not list
 
@@ -179,8 +181,8 @@ Machine notes: no `python`, `jq` or `gh` on the owner's PC; use `node` and `curl
 
 ## 9. Pointers
 
-- Local notes: `docs/STATUS.md` (where we are), `docs/DECISIONS.md` (why), `docs/LESSONS.md` (mistakes). Older notes: `docs/README.md` is the index (start with `docs/00-start-here.md`, `25`, `27`); they are history and may be out of date. The code and this file win.
-- Skills (`.claude/skills/`, local): `assess-ci-run`, `merge-readiness`, `port-to-java-prompt`, `update-allowed-wording`.
+- Local notes: `docs/HANDOFF.md` (live state), `docs/STATUS.md` (counts, known issues, backlog), `docs/DECISIONS.md` (why), `docs/LESSONS.md` (mistakes), `docs/HISTORY.md` (archive), `docs/README.md` (read order). Older notes: `docs/README.md` is the index (start with `docs/00-start-here.md`, `25`, `27`); they are history and may be out of date. The code and this file win.
+- Skills (`.claude/skills/`, local): `assess-ci-run`, `merge-readiness`, `port-to-java-prompt`, `update-allowed-wording`, `session-start`, `handoff`. A local `SessionStart` hook (in `.claude/settings.json`) prints `docs/HANDOFF.md`; it only reads a file (D29).
 - Agents (`.claude/agents/`, local): `code-reviewer` (read-only), `test-runner`.
 - Settings: `.claude/settings.json` (local): allows offline checks and read-only git, asks before live runs and installs, denies commit, push and reading `.env`.
 - External docs: Playwright https://playwright.dev/docs/intro, Playwright sharding and reporters https://playwright.dev/docs/test-sharding and https://playwright.dev/docs/test-reporters, TypeScript https://www.typescriptlang.org/docs/, GitHub Actions https://docs.github.com/actions. (Pages given as pointers, not looked up this session.)
@@ -188,5 +190,6 @@ Machine notes: no `python`, `jq` or `gh` on the owner's PC; use `node` and `curl
 ## 10. Ongoing habit
 
 - **Start of each session:** section 0.
-- **End of each session:** update `docs/STATUS.md` (done, next step, known issues), add decisions to `docs/DECISIONS.md`, add lessons to `docs/LESSONS.md`, then tell the owner the changes are ready to review and commit. Never commit yourself.
+- **During the session:** checkpoint as you go (rule 12).
+- **End of each session:** skill `handoff`, wrap-up mode; then tell the owner what is ready to commit. Never commit yourself.
 - Personal notes that must not be committed go in `CLAUDE.local.md` (git-ignored).
