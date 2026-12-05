@@ -178,7 +178,7 @@ The settings that differ between a local run and a CI run sit side by side in tw
 
 | Setting | Local | CI (`CI=true`) |
 |---|---|---|
-| `retries` | 1 | 1 (0 in a canary run; this config is the one place that sets it) |
+| `retries` | 1 | 1 (0 in a canary run; this config sets it). Exception: `verifyingSideMenuText_Expanded` and `verifyingSideMenuText_Collapsed` have 0 (set in the spec, see below) |
 | `forbidOnly` (fail if `test.only` is left in) | off | on |
 | `globalTimeout` (limit for the whole run) | none | 80 minutes, so the 90-minute job still has time to upload the reports |
 | `trace` | kept on failure | kept only for the first run of a test, and only if it failed (the retry is not traced; set to `'off'` for smaller artifacts) |
@@ -251,6 +251,8 @@ Every test is a long loop over about 50 languages or locations, and each step re
 - **Cheaper than a whole-test retry:** repeating one item takes seconds, repeating the loop takes about half an hour.
 
 The test-level `retries: 1` is still on, and it works together with LoopGuard. LoopGuard covers a failing item inside a loop. The test retry covers a failure outside it (opening the page, the first language list). On CI the trace is kept for the first failed run of a test and not for its retry, and no video is recorded, so the artifacts stay small.
+
+**No test retry for the two side-menu text tests.** `verifyingSideMenuText_Expanded` and `verifyingSideMenuText_Collapsed` sit in an untitled `test.describe` with `retries: 0` (the test names do not change). Reason: Playwright retries every failed test the same way, and a failed soft check (a wording mismatch) counts as a failure. A wording mismatch means YouTube's live text differs from the data file, and a fresh browser sees the same text, so the retry cannot pass and only costs time (run #121: 303 s and 252 s). LoopGuard still retries each language once inside the loop. Cost: a failure outside the loop (opening the page, the first language list) is not retried for these two tests. Playwright cannot retry only some kinds of failure (the retry count is fixed before the run starts), so the choice is per test. If you want one of them back on the global retry, take it out of that `describe`. Full reasoning: D33 in the local `docs/DECISIONS.md`.
 
 ### Language detection
 

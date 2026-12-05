@@ -103,7 +103,7 @@ Machine notes: no `python`, `jq` or `gh` on the owner's PC; use `node` and `curl
 | runconfig keys | `runForAllLanguages` true, `languageCount` 50; `runForAllLocations` **false**, `locationCount` **10**; CI keys (nightly only): `runForAllLanguagesCI` true, `languageCountCI` 2, `runForAllLocationsCI` true, `locationCountCI` 111 (all locations; unused while the all-flag is true) | how many rows a run goes through. Owner decision 2026-11-22: a local run and a push/PR run on CI check 10 locations (5 per half); the nightly cron checks all. When a `runForAll...` key is true its count key is ignored (`GenericUtility.resolveIterationCount`). Do not change without asking |
 | `Url` | `https://www.youtube.com/` | start page |
 | Test timeout / action timeout | 40 min / 30 s | `playwright.config.ts` |
-| `retries` | 1 (0 in canary) | a failed test runs again in a fresh browser; LoopGuard retries an item before that |
+| `retries` | 1 (0 in canary; 0 for the two `verifyingSideMenuText_*` tests, D33) | a failed test runs again in a fresh browser; LoopGuard retries an item before that. The two side-menu text tests sit in an untitled `test.describe` with `retries: 0` in the spec: a wording mismatch cannot pass on a re-run |
 | `slowMo` | 250 ms | pause between actions so YouTube can finish loading; do not remove blindly |
 
 ## 5. Conventions

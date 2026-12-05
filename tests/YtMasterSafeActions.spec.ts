@@ -27,55 +27,68 @@ const expectedCountries = readJsonByName("countryCodes.json", "Country Name");  
 
 // ------------------------------------------------------------ expanded side menu
 
-test("verifyingSideMenuText_Expanded", async ({ page }) => {
-    const landingPage = new YtLandingPage(page);
-    const genericUtility = new GenericUtility(page);
+// retries: 0 for this test (decision D33, 2026-12-05, owner). Why, in short:
+//  - Playwright retries ANY failed test the same way: a failed soft assertion (a wording mismatch) counts as a failure, like a crash does.
+//  - A wording mismatch is YouTube's live text differing from the data file. A fresh browser sees the same live text, so the second run
+//    cannot pass, and it only costs time (run #121: 303 s and 252 s for these two tests, Azərbaycan "Ev" -> "Əsas səhifə", Svenska "Ditt YouTube" -> "Du").
+//  - LoopGuard already retries each language once inside the loop, so a one-off glitch is covered before the test ends.
+//  - Cost of this choice: a failure OUTSIDE the loop (opening the page, the first language list) is no longer retried for this test.
+//    If that starts to happen, move the test back to the global retries (see docs/DECISIONS.md D33 and README "Retries").
+//  - Playwright cannot retry only 'non-assertion' failures (the retry count is fixed before the run starts), so the choice is per test.
+//  - The describe has no title on purpose: the test names stay unchanged (the CI coverage check and the reports read them).
+test.describe(() => {
+    test.describe.configure({ retries: 0 });
 
-    await landingPage.openLandingPage();
-    await landingPage.openLanguageList();
+    test("verifyingSideMenuText_Expanded", async ({ page }) => {
+        const landingPage = new YtLandingPage(page);
+        const genericUtility = new GenericUtility(page);
 
-    const languageCount = genericUtility.languageCountToRun(languages.length);
+        await landingPage.openLandingPage();
+        await landingPage.openLanguageList();
 
-    const guard = new LoopGuard(page);
-    for (let i = 0; i < languageCount && !guard.shouldStop(); i++) {
-        const language = languages[i]["Language"];
-        try {
-            console.log(language + "  row " + i);
+        const languageCount = genericUtility.languageCountToRun(languages.length);
 
-            await landingPage.pickLanguage(language);
-            await landingPage.expandSideMenuIfCollapsed();
+        const guard = new LoopGuard(page);
+        for (let i = 0; i < languageCount && !guard.shouldStop(); i++) {
+            const language = languages[i]["Language"];
+            try {
+                console.log(language + "  row " + i);
 
-            // YouTube changes this menu in known ways (the "Alternatives" of the data file): the page text has to equal one of the allowed versions
-            const expectedRow = expectedSideMenus.get(language);
-            const versions = allowedVersions(canary(expectedRow["Expected Text"], i, 0), expectedRow["Alternatives"] ?? {});
-            // Whitespace: removeOptionalEntries also squeezes every run of whitespace, new lines included, into one space.
-            // The collapsed and search filter tests use normalizeForCompare, which keeps new lines, so they are stricter about layout.
-            const actual = removeOptionalEntries(await landingPage.readExpandedSideMenu());
-            const matched = versions.find(version => version.text === actual);
-            const expected = matched ? actual : versions[0].text;      // nothing matches: the failure shows the difference to the usual version
-            logComparison("Side menu", language, actual, expected, " | version: " + (matched ? matched.description : "none of the " + versions.length + " matches"));
-            if (!matched) {
-                guard.countForSummary("unknown version");
-            } else if (matched === versions[0]) {
-                guard.countForSummary("usual version");
-            } else {
-                guard.countForSummary("other version");
-            }
+                await landingPage.pickLanguage(language);
+                await landingPage.expandSideMenuIfCollapsed();
 
-            // soft assertion: a mismatch is reported at the end, the loop keeps going
-            softCheck(actual, expected, 'Side menu text is wrong after switching to "' + language + '"');
+                // YouTube changes this menu in known ways (the "Alternatives" of the data file): the page text has to equal one of the allowed versions
+                const expectedRow = expectedSideMenus.get(language);
+                const versions = allowedVersions(canary(expectedRow["Expected Text"], i, 0), expectedRow["Alternatives"] ?? {});
+                // Whitespace: removeOptionalEntries also squeezes every run of whitespace, new lines included, into one space.
+                // The collapsed and search filter tests use normalizeForCompare, which keeps new lines, so they are stricter about layout.
+                const actual = removeOptionalEntries(await landingPage.readExpandedSideMenu());
+                const matched = versions.find(version => version.text === actual);
+                const expected = matched ? actual : versions[0].text;      // nothing matches: the failure shows the difference to the usual version
+                logComparison("Side menu", language, actual, expected, " | version: " + (matched ? matched.description : "none of the " + versions.length + " matches"));
+                if (!matched) {
+                    guard.countForSummary("unknown version");
+                } else if (matched === versions[0]) {
+                    guard.countForSummary("usual version");
+                } else {
+                    guard.countForSummary("other version");
+                }
 
-            await guard.keepShotIfChecksFailed(language);
-            await landingPage.openLanguageList();
-            guard.itemPassed(language);
-        } catch (e) {
-            if (await guard.retryAfterFailure(language, e, () => landingPage.reopenLanguageList())) {
-                i--;    // run the same language again
+                // soft assertion: a mismatch is reported at the end, the loop keeps going
+                softCheck(actual, expected, 'Side menu text is wrong after switching to "' + language + '"');
+
+                await guard.keepShotIfChecksFailed(language);
+                await landingPage.openLanguageList();
+                guard.itemPassed(language);
+            } catch (e) {
+                if (await guard.retryAfterFailure(language, e, () => landingPage.reopenLanguageList())) {
+                    i--;    // run the same language again
+                }
             }
         }
-    }
 
-    guard.logSummary(languageCount);
+        guard.logSummary(languageCount);
+    });
 });
 
 
@@ -124,55 +137,68 @@ test("verifyingSideMenuLanguage_Expanded", async ({ page }) => {
 // Both collapsed tests collapse the menu once, before the loop. Unlike the expanded tests (which call expandSideMenuIfCollapsed after
 // every language switch), nothing collapses it again after pickLanguage: the menu is assumed to stay collapsed through a language switch.
 // If it did not, the read of the collapsed entries would fail and LoopGuard would run reopenCollapsedLanguageList, which collapses it.
-test("verifyingSideMenuText_Collapsed", async ({ page }) => {
-    const landingPage = new YtLandingPage(page);
-    const genericUtility = new GenericUtility(page);
+// retries: 0 for this test (decision D33, 2026-12-05, owner). Why, in short:
+//  - Playwright retries ANY failed test the same way: a failed soft assertion (a wording mismatch) counts as a failure, like a crash does.
+//  - A wording mismatch is YouTube's live text differing from the data file. A fresh browser sees the same live text, so the second run
+//    cannot pass, and it only costs time (run #121: 303 s and 252 s for these two tests, Azərbaycan "Ev" -> "Əsas səhifə", Svenska "Ditt YouTube" -> "Du").
+//  - LoopGuard already retries each language once inside the loop, so a one-off glitch is covered before the test ends.
+//  - Cost of this choice: a failure OUTSIDE the loop (opening the page, the first language list) is no longer retried for this test.
+//    If that starts to happen, move the test back to the global retries (see docs/DECISIONS.md D33 and README "Retries").
+//  - Playwright cannot retry only 'non-assertion' failures (the retry count is fixed before the run starts), so the choice is per test.
+//  - The describe has no title on purpose: the test names stay unchanged (the CI coverage check and the reports read them).
+test.describe(() => {
+    test.describe.configure({ retries: 0 });
 
-    await landingPage.openLandingPage();
-    await landingPage.collapseSideMenuIfExpanded();
-    await landingPage.openLanguageList();
+    test("verifyingSideMenuText_Collapsed", async ({ page }) => {
+        const landingPage = new YtLandingPage(page);
+        const genericUtility = new GenericUtility(page);
 
-    const languageCount = genericUtility.languageCountToRun(languages.length);
+        await landingPage.openLandingPage();
+        await landingPage.collapseSideMenuIfExpanded();
+        await landingPage.openLanguageList();
 
-    const guard = new LoopGuard(page);
-    for (let i = 0; i < languageCount && !guard.shouldStop(); i++) {
-        const language = languages[i]["Language"];
-        try {
-            console.log(language + "  row " + i);
+        const languageCount = genericUtility.languageCountToRun(languages.length);
 
-            await landingPage.pickLanguage(language);
+        const guard = new LoopGuard(page);
+        for (let i = 0; i < languageCount && !guard.shouldStop(); i++) {
+            const language = languages[i]["Language"];
+            try {
+                console.log(language + "  row " + i);
 
-            const actualText = await landingPage.readCollapsedSideMenu();
-            // Most rows have one expected text. A row with "Alternatives" (same idea as the expanded menu) has a few allowed versions.
-            const expectedRow = expectedCollapsedMenus.get(language);
-            // false: the collapsed text is only trimmed, nothing is stripped from it (the page text is not stripped either)
-            const versions = allowedVersions(canary(expectedRow["Expected Text"], i, 0), expectedRow["Alternatives"] ?? {}, false);
-            const actual = normalizeForCompare(actualText);
-            const matched = versions.find(version => version.text === actual);
-            const expected = matched ? actual : versions[0].text;      // nothing matches: the failure shows the difference to the usual version
+                await landingPage.pickLanguage(language);
 
-            logComparison("Collapsed side menu", language, actual, expected, " | version: " + (matched ? (matched.description || "usual") : "none of the " + versions.length + " matches"));
-            // same counts as the expanded test, so the report shows which rows used another wording and which matched nothing
-            if (!matched) {
-                guard.countForSummary("unknown version");
-            } else if (matched === versions[0]) {
-                guard.countForSummary("usual version");
-            } else {
-                guard.countForSummary("other version");
-            }
-            softCheck(actual, expected, 'Collapsed side menu text is wrong after switching to "' + language + '"');
+                const actualText = await landingPage.readCollapsedSideMenu();
+                // Most rows have one expected text. A row with "Alternatives" (same idea as the expanded menu) has a few allowed versions.
+                const expectedRow = expectedCollapsedMenus.get(language);
+                // false: the collapsed text is only trimmed, nothing is stripped from it (the page text is not stripped either)
+                const versions = allowedVersions(canary(expectedRow["Expected Text"], i, 0), expectedRow["Alternatives"] ?? {}, false);
+                const actual = normalizeForCompare(actualText);
+                const matched = versions.find(version => version.text === actual);
+                const expected = matched ? actual : versions[0].text;      // nothing matches: the failure shows the difference to the usual version
 
-            await guard.keepShotIfChecksFailed(language);
-            await landingPage.openLanguageList();
-            guard.itemPassed(language);
-        } catch (e) {
-            if (await guard.retryAfterFailure(language, e, () => landingPage.reopenCollapsedLanguageList())) {
-                i--;
+                logComparison("Collapsed side menu", language, actual, expected, " | version: " + (matched ? (matched.description || "usual") : "none of the " + versions.length + " matches"));
+                // same counts as the expanded test, so the report shows which rows used another wording and which matched nothing
+                if (!matched) {
+                    guard.countForSummary("unknown version");
+                } else if (matched === versions[0]) {
+                    guard.countForSummary("usual version");
+                } else {
+                    guard.countForSummary("other version");
+                }
+                softCheck(actual, expected, 'Collapsed side menu text is wrong after switching to "' + language + '"');
+
+                await guard.keepShotIfChecksFailed(language);
+                await landingPage.openLanguageList();
+                guard.itemPassed(language);
+            } catch (e) {
+                if (await guard.retryAfterFailure(language, e, () => landingPage.reopenCollapsedLanguageList())) {
+                    i--;
+                }
             }
         }
-    }
 
-    guard.logSummary(languageCount);
+        guard.logSummary(languageCount);
+    });
 });
 
 
