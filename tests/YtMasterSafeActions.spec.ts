@@ -145,12 +145,21 @@ test("verifyingSideMenuText_Collapsed", async ({ page }) => {
             const actualText = await landingPage.readCollapsedSideMenu();
             // Most rows have one expected text. A row with "Alternatives" (same idea as the expanded menu) has a few allowed versions.
             const expectedRow = expectedCollapsedMenus.get(language);
-            const versions = allowedVersions(canary(expectedRow["Expected Text"], i, 0), expectedRow["Alternatives"] ?? {});
+            // false: the collapsed text is only trimmed, nothing is stripped from it (the page text is not stripped either)
+            const versions = allowedVersions(canary(expectedRow["Expected Text"], i, 0), expectedRow["Alternatives"] ?? {}, false);
             const actual = normalizeForCompare(actualText);
             const matched = versions.find(version => version.text === actual);
             const expected = matched ? actual : versions[0].text;      // nothing matches: the failure shows the difference to the usual version
 
             logComparison("Collapsed side menu", language, actual, expected, " | version: " + (matched ? (matched.description || "usual") : "none of the " + versions.length + " matches"));
+            // same counts as the expanded test, so the report shows which rows used another wording and which matched nothing
+            if (!matched) {
+                guard.countForSummary("unknown version");
+            } else if (matched === versions[0]) {
+                guard.countForSummary("usual version");
+            } else {
+                guard.countForSummary("other version");
+            }
             softCheck(actual, expected, 'Collapsed side menu text is wrong after switching to "' + language + '"');
 
             await guard.keepShotIfChecksFailed(language);

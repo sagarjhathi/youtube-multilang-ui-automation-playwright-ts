@@ -44,8 +44,10 @@ export type Version = { text: string; description: string };
  * lists the allowed texts of each placeholder ("" means that the entry is missing).
  * Each placeholder is filled with each of its options in turn: 3 options for {slot} and 2 for {premium} give 6 texts.
  * Every text is cleaned the same way as the text from the page, so the two can be compared with ===.
+ * The expanded menu uses removeOptionalEntries (YouTube Music, TV and Labs come and go). The collapsed menu passes false: its texts are only
+ * normalized and trimmed, so a keyword is never stripped from the expected text while the page text keeps it.
  */
-export function allowedVersions(base: string, alternatives: { [placeholder: string]: string[] }) {
+export function allowedVersions(base: string, alternatives: { [placeholder: string]: string[] }, cleanOptionalEntries: boolean = true) {
     let versions: Version[] = [{ text: base, description: "" }];
 
     for (const placeholder of Object.keys(alternatives)) {
@@ -61,7 +63,7 @@ export function allowedVersions(base: string, alternatives: { [placeholder: stri
         versions = filled;
     }
 
-    return versions.map(version => ({ text: removeOptionalEntries(version.text), description: version.description.trim() }));
+    return versions.map(version => ({ text: cleanOptionalEntries ? removeOptionalEntries(version.text) : normalizeForCompare(version.text), description: version.description.trim() }));
 }
 
 /** Removes the words YouTube leaves untranslated, so they do not confuse the language detector. English pages keep them. */
