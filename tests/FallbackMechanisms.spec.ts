@@ -584,7 +584,7 @@ test("H4d run #121: the collapsed menu allows the same two new wordings, every o
     const rows = readJson("expectedSideMenuCollapsed.json");
     const collapsedAllowed = (language: string, pageText: string) => {
         const row = rows.find((candidate: { [column: string]: string }) => candidate["Language"] === language);
-        return allowedVersions(row["Expected Text"], row["Alternatives"] ?? {}).map(version => version.text).includes(normalizeForCompare(pageText));
+        return allowedVersions(row["Expected Text"], row["Alternatives"] ?? {}, false).map(version => version.text).includes(normalizeForCompare(pageText));
     };
 
     expect(collapsedAllowed("Azərbaycan", "Ev Shorts Abunəliklər Siz"), "az old wording").toBe(true);
@@ -597,12 +597,46 @@ test("H4d run #121: the collapsed menu allows the same two new wordings, every o
     // Rows without "Alternatives" behave exactly as before: one allowed text, equal to the data text after normalizing.
     for (const row of rows) {
         if (row["Alternatives"]) continue;
-        const versions = allowedVersions(row["Expected Text"], {});
+        const versions = allowedVersions(row["Expected Text"], {}, false);
         expect(versions.length, row["Language"]).toBe(1);
         expect(versions[0].text, row["Language"]).toBe(normalizeForCompare(row["Expected Text"]));
     }
     // Only the two languages of run #121 have alternatives, so a new one is a deliberate decision.
     expect(rows.filter((row: { [column: string]: unknown }) => row["Alternatives"]).map((row: { [column: string]: string }) => row["Language"]).sort()).toEqual(["Azərbaycan", "Svenska"]);
+});
+
+test("H4e collapsed menu (from the Java twin, run #683): the compare is only trimmed, a change elsewhere fails, the data has no empty or repeated option", async () => {
+    const rows = readJson("expectedSideMenuCollapsed.json");
+    const collapsedTexts = (language: string) => {
+        const row = rows.find((candidate: { [column: string]: string }) => candidate["Language"] === language);
+        return allowedVersions(row["Expected Text"], row["Alternatives"] ?? {}, false).map(version => version.text);
+    };
+
+    // The usual version is first, the other wording comes after it.
+    expect(collapsedTexts("Azərbaycan")).toEqual(["Ev Shorts Abunəliklər Siz", "Əsas səhifə Shorts Abunəliklər Siz"]);
+    // A change elsewhere in the text still fails (only the listed word may vary).
+    expect(collapsedTexts("Azərbaycan").includes("Əsas səhifə Shorts Abunəliklər Sizin"), "a changed word elsewhere").toBe(false);
+    expect(collapsedTexts("Azərbaycan").includes("Əsas səhifə Abunəliklər Siz"), "a missing entry").toBe(false);
+
+    // Nothing is stripped from the collapsed text: the expanded cleaning would remove "YouTube Music", this one keeps it.
+    expect(allowedVersions("Home YouTube Music Shorts", {}, false).map(version => version.text)).toEqual(["Home YouTube Music Shorts"]);
+    expect(allowedVersions("Home YouTube Music Shorts", {}).map(version => version.text)).toEqual(["Home Shorts"]);
+
+    // Data check for every collapsed row: each placeholder once, no empty option (the collapsed menu has no optional entry), no repeated option, nothing left unfilled.
+    const problems: string[] = [];
+    for (const row of rows) {
+        const alternatives = (row["Alternatives"] ?? {}) as { [placeholder: string]: string[] };
+        for (const placeholder of Object.keys(alternatives)) {
+            const options = alternatives[placeholder];
+            if (row["Expected Text"].split("{" + placeholder + "}").length - 1 !== 1) problems.push(row["Language"] + ": {" + placeholder + "} must appear once");
+            if (options.some(option => option.trim() === "")) problems.push(row["Language"] + ": empty option in " + placeholder);
+            if (new Set(options).size !== options.length) problems.push(row["Language"] + ": repeated option in " + placeholder);
+        }
+        const texts = allowedVersions(row["Expected Text"], alternatives, false).map(version => version.text);
+        if (texts.some(text => text.includes("{") || text.includes("}"))) problems.push(row["Language"] + ": a placeholder was not filled");
+        if (new Set(texts).size !== texts.length) problems.push(row["Language"] + ": two versions give the same text");
+    }
+    expect(problems).toEqual([]);
 });
 
 test("H5 texts that are NOT allowed fail: new wording, another entry, a changed word, a cut menu", async () => {
