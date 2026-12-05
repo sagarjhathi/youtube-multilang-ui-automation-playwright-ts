@@ -5,7 +5,13 @@
   },
   {
     "Language": "Azərbaycan",
-    "Expected Text": "Ev Shorts Abunəliklər Siz"
+    "Expected Text": "{home} Shorts Abunəliklər Siz",
+    "Alternatives": {
+      "home": [
+        "Ev",
+        "Əsas səhifə"
+      ]
+    }
   },
   {
     "Language": "Bahasa Indonesia",
@@ -121,7 +127,13 @@
   },
   {
     "Language": "Svenska",
-    "Expected Text": "Hem Shorts Prenumerationer Ditt YouTube"
+    "Expected Text": "Hem Shorts Prenumerationer {you}",
+    "Alternatives": {
+      "you": [
+        "Ditt YouTube",
+        "Du"
+      ]
+    }
   },
   {
     "Language": "Tiếng Việt",

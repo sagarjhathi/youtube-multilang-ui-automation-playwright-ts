@@ -3,7 +3,7 @@ import { test, expect, Page, TestInfo } from "@playwright/test";
 import SafeActions from "../utils/SafeActions";
 import { LoopGuard } from "../utils/LoopGuard";
 import { softCheck, stopCollecting } from "../utils/SoftChecks";
-import { allowedVersions, removeOptionalEntries } from "../utils/LanguageChecks";
+import { allowedVersions, removeOptionalEntries, normalizeForCompare } from "../utils/LanguageChecks";
 import { readJson, readJsonByName } from "../utils/ReadJSON";
 import GenericUtility from "../utils/GenericUtility";
 import YtLandingPage from "../pages/YtLandingPage";
@@ -566,6 +566,43 @@ test("H4b the texts really seen on the page: Deutsch, the movies entry is 'Filme
     expect(isAllowed("Deutsch", `${start} Filme & Serien Live YouTube Premium ${end}`), "new wording: Serien").toBe(true);
     expect(isAllowed("Deutsch", `${start} Filme & Serien Live Premium kostenlos ausprobieren ${end}`), "new wording with the promo").toBe(true);
     expect(isAllowed("Deutsch", `${start} Filme & Videos Live YouTube Premium ${end}`), "a third wording must still fail").toBe(false);
+});
+
+test("H4c run #121: Azərbaycan home is 'Ev' or 'Əsas səhifə', Svenska 'you' entry is 'Ditt YouTube' or 'Du' (expanded menu)", async () => {
+    const az = (home: string, premium: string) => `${home} Shorts Abunəliklər Siz Tarixçə Musiqi Film və TV Canlı ${premium} YouTube Kids Xəbər tarixçəsi`;
+    const sv = (you: string, premium: string) => `Hem Shorts Prenumerationer ${you} Historik Musik Filmer och tv Live ${premium} YouTube Kids Rapporthistorik`;
+
+    expect(isAllowed("Azərbaycan", az("Ev", "YouTube Premium")), "az old wording").toBe(true);
+    expect(isAllowed("Azərbaycan", az("Əsas səhifə", "0$-a Premium sınayın")), "az new wording as seen in run #121").toBe(true);
+    expect(isAllowed("Azərbaycan", az("Ana səhifə", "YouTube Premium")), "az a third wording must fail").toBe(false);
+    expect(isAllowed("Svenska", sv("Ditt YouTube", "YouTube Premium")), "sv old wording").toBe(true);
+    expect(isAllowed("Svenska", sv("Du", "Få Premium för 0 USD")), "sv new wording as seen in run #121").toBe(true);
+    expect(isAllowed("Svenska", sv("Dig", "YouTube Premium")), "sv a third wording must fail").toBe(false);
+});
+
+test("H4d run #121: the collapsed menu allows the same two new wordings, every other language stays an exact compare", async () => {
+    const rows = readJson("expectedSideMenuCollapsed.json");
+    const collapsedAllowed = (language: string, pageText: string) => {
+        const row = rows.find((candidate: { [column: string]: string }) => candidate["Language"] === language);
+        return allowedVersions(row["Expected Text"], row["Alternatives"] ?? {}).map(version => version.text).includes(normalizeForCompare(pageText));
+    };
+
+    expect(collapsedAllowed("Azərbaycan", "Ev Shorts Abunəliklər Siz"), "az old wording").toBe(true);
+    expect(collapsedAllowed("Azərbaycan", "Əsas səhifə Shorts Abunəliklər Siz"), "az new wording").toBe(true);
+    expect(collapsedAllowed("Azərbaycan", "Ana səhifə Shorts Abunəliklər Siz"), "az a third wording must fail").toBe(false);
+    expect(collapsedAllowed("Svenska", "Hem Shorts Prenumerationer Ditt YouTube"), "sv old wording").toBe(true);
+    expect(collapsedAllowed("Svenska", "Hem Shorts Prenumerationer Du"), "sv new wording").toBe(true);
+    expect(collapsedAllowed("Svenska", "Hem Shorts Prenumerationer Dig"), "sv a third wording must fail").toBe(false);
+
+    // Rows without "Alternatives" behave exactly as before: one allowed text, equal to the data text after normalizing.
+    for (const row of rows) {
+        if (row["Alternatives"]) continue;
+        const versions = allowedVersions(row["Expected Text"], {});
+        expect(versions.length, row["Language"]).toBe(1);
+        expect(versions[0].text, row["Language"]).toBe(normalizeForCompare(row["Expected Text"]));
+    }
+    // Only the two languages of run #121 have alternatives, so a new one is a deliberate decision.
+    expect(rows.filter((row: { [column: string]: unknown }) => row["Alternatives"]).map((row: { [column: string]: string }) => row["Language"]).sort()).toEqual(["Azərbaycan", "Svenska"]);
 });
 
 test("H5 texts that are NOT allowed fail: new wording, another entry, a changed word, a cut menu", async () => {

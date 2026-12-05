@@ -122,7 +122,7 @@ docs/                           working notes (local only, git-ignored)
 | File | Used for |
 |---|---|
 | `expectedSideMenuExpanded.json` | Expected expanded side-menu text per language |
-| `expectedSideMenuCollapsed.json` | Expected collapsed side-menu text per language |
+| `expectedSideMenuCollapsed.json` | Expected collapsed side-menu text per language; a row may have `Alternatives` like the expanded file (only Azərbaycan and Svenska do) |
 | `languages.json` | **The list of languages the tests go through**, one row each: `Language`, `Expected Language` (what eld has to detect), `Expected Attribute` (the `<html lang>` value), `Detection Skipped` (true for the 4 languages eld cannot detect) |
 | `countryCodes.json` | Expected country code per region, found by the location's name (a location that is new on the page stops with "No row for X in countryCodes.json") |
 | `expectedSearchFilter.json` | Expected search-filter popup text per language |

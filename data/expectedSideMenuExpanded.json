@@ -16,8 +16,12 @@
   },
   {
     "Language": "Azərbaycan",
-    "Expected Text": "Ev Shorts Abunəliklər Siz Tarixçə Musiqi Film və TV {slot} {premium} YouTube Kids Xəbər tarixçəsi",
+    "Expected Text": "{home} Shorts Abunəliklər Siz Tarixçə Musiqi Film və TV {slot} {premium} YouTube Kids Xəbər tarixçəsi",
     "Alternatives": {
+      "home": [
+        "Ev",
+        "Əsas səhifə"
+      ],
       "slot": [
         "Canlı",
         "Hayp",
@@ -455,8 +459,12 @@
   },
   {
     "Language": "Svenska",
-    "Expected Text": "Hem Shorts Prenumerationer Ditt YouTube Historik Musik Filmer och tv {slot} {premium} YouTube Kids Rapporthistorik",
+    "Expected Text": "Hem Shorts Prenumerationer {you} Historik Musik Filmer och tv {slot} {premium} YouTube Kids Rapporthistorik",
     "Alternatives": {
+      "you": [
+        "Ditt YouTube",
+        "Du"
+      ],
       "slot": [
         "Live",
         "Hajp",
