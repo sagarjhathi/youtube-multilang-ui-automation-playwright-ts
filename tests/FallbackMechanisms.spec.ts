@@ -718,6 +718,34 @@ test("D5 the country tests are named after the first and last country of their h
     }
 });
 
+test("D7 locationRange: the whole list when the count is the list size, a sample from the start of EACH half when it is small", async ({ page }) => {
+    const genericUtility = new GenericUtility(page);
+    const names: string[] = readJson("countryCodes.json").map((row: { [column: string]: string }) => row["Country Name"]);
+    const total = names.length;
+    expect(total).toBe(111);
+
+    // Full run: exactly the two halves the test names promise (Algeria to Liechtenstein, Lithuania to Zimbabwe).
+    const [firstStart, firstEnd] = genericUtility.locationRange("first", total, total);
+    const [secondStart, secondEnd] = genericUtility.locationRange("second", total, total);
+    expect([firstStart, firstEnd, secondStart, secondEnd]).toEqual([0, 56, 56, 111]);
+    expect([names[firstStart], names[firstEnd - 1], names[secondStart], names[secondEnd - 1]]).toEqual(["Algeria", "Liechtenstein", "Lithuania", "Zimbabwe"]);
+
+    // Push run (10): 5 rows from the start of each half. The second sample starts at Lithuania, not at row 5 (that was the bug of run #123).
+    expect(genericUtility.locationRange("first", 10, total)).toEqual([0, 5]);
+    expect(genericUtility.locationRange("second", 10, total)).toEqual([56, 61]);
+    expect(names[56]).toBe("Lithuania");
+
+    // Odd count: the first half gets the extra one. Count 1: the second half is empty (the test skips with a reason).
+    expect(genericUtility.locationRange("first", 7, total)).toEqual([0, 4]);
+    expect(genericUtility.locationRange("second", 7, total)).toEqual([56, 59]);
+    expect(genericUtility.locationRange("first", 1, total)).toEqual([0, 1]);
+    const [emptyStart, emptyEnd] = genericUtility.locationRange("second", 1, total);
+    expect(emptyStart >= emptyEnd).toBe(true);
+
+    // A count above the list size never goes past the list.
+    expect(genericUtility.locationRange("second", 500, total)[1]).toBe(total);
+});
+
 test("D6 a count that is not a number, or below 1 while run-for-all is off, stops with an error that names the key", async ({ page }) => {
     const genericUtility = new GenericUtility(page);
     const keys = ["IS_CRON", "runForAllLanguages", "languageCount", "runForAllLocations", "locationCount"];

@@ -17,7 +17,7 @@ The tests run against the **live** youtube.com, signed out, in a real browser. N
 | `verifyingSideMenuLanguage_Collapsed` | Detected language and `<html lang>` for the collapsed menu |
 | `verifyingSettingsMenuLanguage` | Detected language of the settings menu, and `<html lang>` |
 | `verifyingCountryCodeOnLogo_Algeria_to_Liechtenstein` | The country code on the YouTube logo for each region in the first half of the location list, from Algeria to Liechtenstein (the test is named after the first and last country of its half, taken from `countryCodes.json`) |
-| `verifyingCountryCodeOnLogo_Lithuania_to_Zimbabwe` | The same for the second half, from Lithuania to Zimbabwe (the two halves run side by side, so the slowest test is about half as long) |
+| `verifyingCountryCodeOnLogo_Lithuania_to_Zimbabwe` | The same for the second half, from Lithuania to Zimbabwe (the two halves run side by side, so the slowest test is about half as long). With a small `locationCount` each test checks the first locations of its own half |
 | `verifyingSearchFilterText` | Search-filter popup text on the results page for each language |
 | `verifyingSearchFilterLanguage` | Detected language of the filter popup, and `<html lang>` |
 
@@ -156,7 +156,7 @@ The expected text comes from the live site, so it goes out of date when YouTube 
 |---|---|
 | `runForAllLanguages` | `true` runs every language row; `false` runs only `languageCount` rows |
 | `languageCount` | How many languages to run when `runForAllLanguages` is `false` |
-| `runForAllLocations`, `locationCount` | The same two settings for the country (location) tests. Currently `false` and `10`: a local run and a push or pull-request run on CI check the first 10 locations (5 per half). Note that when `runForAllLocations` is `true`, `locationCount` is ignored |
+| `runForAllLocations`, `locationCount` | The same two settings for the country (location) tests. Currently `false` and `10`: a local run and a push or pull-request run on CI check 10 locations: the first 5 of each half of the list (Algeria to Austria, and Lithuania onwards). Note that when `runForAllLocations` is `true`, `locationCount` is ignored |
 | `Url` | Start page |
 | keys ending in `CI` | The same settings for scheduled runs (see below) |
 
@@ -170,7 +170,7 @@ $env:runForAllLanguages = "false"; $env:languageCount = "10"; npx playwright tes
 runForAllLanguages=false languageCount=10 npx playwright test tests/YtMasterSafeActions.spec.ts
 ```
 
-Setting `IS_CRON=true` makes the tests read the `...CI` keys instead. The workflow sets it only for the nightly run, which has `runForAllLocationsCI` on and so checks all locations. With only 10 locations the two country tests keep their names (`Algeria_to_Liechtenstein`, `Lithuania_to_Zimbabwe`) but cover just the first 5 and the next 5 locations.
+Setting `IS_CRON=true` makes the tests read the `...CI` keys instead. The workflow sets it only for the nightly run, which has `runForAllLocationsCI` on and so checks all locations. With only 10 locations the two country tests keep their names (`Algeria_to_Liechtenstein`, `Lithuania_to_Zimbabwe`) but each covers just the first 5 locations of its half.
 
 ### `playwright.config.ts`
 

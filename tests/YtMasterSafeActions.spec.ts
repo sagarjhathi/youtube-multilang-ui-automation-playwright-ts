@@ -187,6 +187,10 @@ test("verifyingSideMenuLanguage_Collapsed", async ({ page }) => {
 
             const sideMenuText = await landingPage.readCollapsedSideMenu();
 
+            // Known weak spot, left as it is on purpose: the collapsed menu has only 3 or 4 short entries (14 to 46 characters), so this is the
+            // least reliable detection. It passed 53 of 53 in run #123, and the exact <html lang> check below still tells every language apart.
+            // If it ever fails while the collapsed text and <html lang> are right, add that language to "Detection Skipped" in languages.json.
+            // Do not add scoring, extra text or other special handling here: a more complex check would be harder to trust than this one.
             checkDetectedLanguage(language, sideMenuText, canary(languages[i]["Expected Language"], i, 1), "collapsed side menu", languages[i]["Detection Skipped"]);
             if (languages[i]["Detection Skipped"]) {
                 guard.countForSummary("detection skipped");
@@ -254,7 +258,8 @@ test("verifyingSettingsMenuLanguage", async ({ page }) => {
 // and changes only when somebody changes it. The fallback test D5 fails if a name no longer matches the data.
 
 // The index i is the position in the location list on the page, so the two tests only differ in where the loop starts and ends
-// (first half: 0 to the middle, second half: the middle to the end).
+// (first half: 0 to the middle, second half: the middle to the end). With a small count (push run: 10) each test checks the first
+// locations of ITS half: the first half starts at row 0, the second half at the real middle (GenericUtility.locationRange).
 // The expected code is found by the name of the location that was picked (countryCodes.json), not by the position.
 
 test("verifyingCountryCodeOnLogo_Algeria_to_Liechtenstein", async ({ page }) => {
@@ -267,9 +272,9 @@ test("verifyingCountryCodeOnLogo_Algeria_to_Liechtenstein", async ({ page }) => 
     const allLocations = await landingPage.getLocationRows();
     const locationCount = genericUtility.locationCountToRun(allLocations.length);
 
-    const middle = Math.ceil(locationCount / 2);
-    const [start, end] = [0, middle];
-    console.log("Country codes, first half: locations " + start + " to " + (end - 1) + " of " + locationCount);
+    // A small count (a push run checks 10) takes its locations from the start of the half, so the run is a sample of this half.
+    const [start, end] = genericUtility.locationRange("first", locationCount, allLocations.length);
+    console.log("Country codes, first half: locations " + start + " to " + (end - 1) + " (" + locationCount + " locations to check, " + allLocations.length + " on the page)");
 
     const guard = new LoopGuard(page);
     for (let i = start; i < end && !guard.shouldStop(); i++) {
@@ -316,12 +321,12 @@ test("verifyingCountryCodeOnLogo_Lithuania_to_Zimbabwe", async ({ page }) => {
     const allLocations = await landingPage.getLocationRows();
     const locationCount = genericUtility.locationCountToRun(allLocations.length);
 
-    const middle = Math.ceil(locationCount / 2);
-    const [start, end] = [middle, locationCount];
-    console.log("Country codes, second half: locations " + start + " to " + (end - 1) + " of " + locationCount);
+    // The second half starts at the real middle of the list, not right after the first half's sample, so it really tests the second half.
+    const [start, end] = genericUtility.locationRange("second", locationCount, allLocations.length);
+    console.log("Country codes, second half: locations " + start + " to " + (end - 1) + " (" + locationCount + " locations to check, " + allLocations.length + " on the page)");
     // With a very small count a half can be empty (count 1: the second half has no location). A skip with a reason is honest; a pass with 0 checks is not.
     // The hub's problem box lists a skipped test as not passed, which is intended.
-    test.skip(start >= end, "Country codes, second half: no locations (" + locationCount + " in total)");
+    test.skip(start >= end, "Country codes, second half: no locations (" + locationCount + " to check)");
 
     const guard = new LoopGuard(page);
     for (let i = start; i < end && !guard.shouldStop(); i++) {
