@@ -104,14 +104,15 @@ utils/
   SafeActions.ts                safe click / find element / find elements with waits and retries
   LoopGuard.ts                  retries one failed language or location, keeps the rest of the loop going
   LanguageChecks.ts             text normalising, language and lang attribute checks, assertion messages
-  GenericUtility.ts             html lang attribute, Enter key, iteration counts
+  GenericUtility.ts             html lang attribute, Enter key, joining texts
+  RunSize.ts                    how many languages or locations a run checks (language count, location count, location range)
   Evidence.ts                   screenshots of failures (see "Screenshots of failures")
-  ReadJSON.ts                   reads and writes the data files in data/
+  ReadJSON.ts                   reads the data files in data/ and describes their rows (types)
 configs/
   runconfig.json                run settings (language count, countries, URL)
   RunConfig.ts                  reads runconfig.json, environment variables win
 eld-language-detection/
-  languageDetector.mts          language detection helpers on top of the eld library
+  languageDetector.mts          detectLanguage(): language of a text, on top of the eld library
 data/                           expected results, one JSON file per check
 .github/workflows/playwright.yml  CI: sharded run with one merged report
 docs/                           working notes (local only, git-ignored)
@@ -123,7 +124,7 @@ docs/                           working notes (local only, git-ignored)
 |---|---|
 | `expectedSideMenuExpanded.json` | Expected expanded side-menu text per language |
 | `expectedSideMenuCollapsed.json` | Expected collapsed side-menu text per language; a row may have `Alternatives` like the expanded file (only Azərbaycan and Svenska do) |
-| `languages.json` | **The list of languages the tests go through**, one row each: `Language`, `Expected Language` (what eld has to detect), `Expected Attribute` (the `<html lang>` value), `Detection Skipped` (true for the 4 languages eld cannot detect) |
+| `languages.json` | **The list of languages the tests go through**, one row each: `Language`, `Expected Language` (what eld has to detect), `Expected Attribute` (the `<html lang>` value), `Detection Skipped` (true for the 2 languages eld cannot detect) |
 | `countryCodes.json` | Expected country code per region, found by the location's name (a location that is new on the page stops with "No row for X in countryCodes.json") |
 | `expectedSearchFilter.json` | Expected search-filter popup text per language |
 
