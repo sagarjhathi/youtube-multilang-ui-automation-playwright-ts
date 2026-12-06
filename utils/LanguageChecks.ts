@@ -36,7 +36,7 @@ export function removeOptionalEntries(text: string) {
 }
 
 /** One allowed version of the side menu text, with a short description of the options it was built from (for the log). */
-export type Version = { text: string; description: string };
+type Version = { text: string; description: string };
 
 /**
  * Every text the side menu is allowed to show.
@@ -67,7 +67,7 @@ export function allowedVersions(base: string, alternatives: { [placeholder: stri
 }
 
 /** Removes the words YouTube leaves untranslated, so they do not confuse the language detector. English pages keep them. */
-export function removeEnglishWordsForNonEnglish(text: string, language: string) {
+function removeEnglishWordsForNonEnglish(text: string, language: string) {
     if (language.trim().toLowerCase().startsWith("english")) {
         return text;
     }
