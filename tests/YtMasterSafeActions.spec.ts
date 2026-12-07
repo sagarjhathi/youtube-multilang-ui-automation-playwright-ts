@@ -1,7 +1,8 @@
 import { test } from "@playwright/test";
 import GenericUtility from "../utils/GenericUtility";
+import { languageCountToRun, locationCountToRun, locationRange } from "../utils/RunSize";
 import YtLandingPage from "../pages/YtLandingPage";
-import { readJson, readJsonByName } from "../utils/ReadJSON";
+import { readJson, readJsonByName, LanguageRow, SideMenuRow, SearchFilterRow, CountryRow } from "../utils/ReadJSON";
 import { LoopGuard } from "../utils/LoopGuard";
 import { canary } from "../utils/Canary";
 import { softCheck } from "../utils/SoftChecks";
@@ -18,11 +19,11 @@ import {
 
 // languages.json is the one list of languages the loops go through: the language eld has to detect, the <html lang> value and whether
 // detection is skipped (eld cannot detect those). The expected texts of a language are looked up by its name, so the order of their rows does not matter.
-const languages = readJson("languages.json");
-const expectedSideMenus = readJsonByName("expectedSideMenuExpanded.json");
-const expectedCollapsedMenus = readJsonByName("expectedSideMenuCollapsed.json");
-const expectedSearchFilters = readJsonByName("expectedSearchFilter.json");
-const expectedCountries = readJsonByName("countryCodes.json", "Country Name");     // the country code of a location is found by the location's name
+const languages = readJson<LanguageRow>("languages.json");
+const expectedSideMenus = readJsonByName<SideMenuRow>("expectedSideMenuExpanded.json");
+const expectedCollapsedMenus = readJsonByName<SideMenuRow>("expectedSideMenuCollapsed.json");
+const expectedSearchFilters = readJsonByName<SearchFilterRow>("expectedSearchFilter.json");
+const expectedCountries = readJsonByName<CountryRow>("countryCodes.json", "Country Name");     // the country code of a location is found by the location's name
 
 
 // ------------------------------------------------------------ expanded side menu
@@ -41,12 +42,11 @@ test.describe(() => {
 
     test("verifyingSideMenuText_Expanded", async ({ page }) => {
         const landingPage = new YtLandingPage(page);
-        const genericUtility = new GenericUtility(page);
 
         await landingPage.openLandingPage();
         await landingPage.openLanguageList();
 
-        const languageCount = genericUtility.languageCountToRun(languages.length);
+        const languageCount = languageCountToRun(languages.length);
 
         const guard = new LoopGuard(page);
         for (let i = 0; i < languageCount && !guard.shouldStop(); i++) {
@@ -99,7 +99,7 @@ test("verifyingSideMenuLanguage_Expanded", async ({ page }) => {
     await landingPage.openLandingPage();
     await landingPage.openLanguageList();
 
-    const languageCount = genericUtility.languageCountToRun(languages.length);
+    const languageCount = languageCountToRun(languages.length);
 
     const guard = new LoopGuard(page);
     for (let i = 0; i < languageCount && !guard.shouldStop(); i++) {
@@ -151,13 +151,12 @@ test.describe(() => {
 
     test("verifyingSideMenuText_Collapsed", async ({ page }) => {
         const landingPage = new YtLandingPage(page);
-        const genericUtility = new GenericUtility(page);
 
         await landingPage.openLandingPage();
         await landingPage.collapseSideMenuIfExpanded();
         await landingPage.openLanguageList();
 
-        const languageCount = genericUtility.languageCountToRun(languages.length);
+        const languageCount = languageCountToRun(languages.length);
 
         const guard = new LoopGuard(page);
         for (let i = 0; i < languageCount && !guard.shouldStop(); i++) {
@@ -210,7 +209,7 @@ test("verifyingSideMenuLanguage_Collapsed", async ({ page }) => {
     await landingPage.collapseSideMenuIfExpanded();
     await landingPage.openLanguageList();
 
-    const languageCount = genericUtility.languageCountToRun(languages.length);
+    const languageCount = languageCountToRun(languages.length);
 
     const guard = new LoopGuard(page);
     for (let i = 0; i < languageCount && !guard.shouldStop(); i++) {
@@ -255,7 +254,7 @@ test("verifyingSettingsMenuLanguage", async ({ page }) => {
     await landingPage.openLandingPage();
     await landingPage.openLanguageList();
 
-    const languageCount = genericUtility.languageCountToRun(languages.length);
+    const languageCount = languageCountToRun(languages.length);
 
     const guard = new LoopGuard(page);
     for (let i = 0; i < languageCount && !guard.shouldStop(); i++) {
@@ -294,21 +293,20 @@ test("verifyingSettingsMenuLanguage", async ({ page }) => {
 
 // The index i is the position in the location list on the page, so the two tests only differ in where the loop starts and ends
 // (first half: 0 to the middle, second half: the middle to the end). With a small count (push run: 10) each test checks the first
-// locations of ITS half: the first half starts at row 0, the second half at the real middle (GenericUtility.locationRange).
+// locations of ITS half: the first half starts at row 0, the second half at the real middle (locationRange in utils/RunSize.ts).
 // The expected code is found by the name of the location that was picked (countryCodes.json), not by the position.
 
 test("verifyingCountryCodeOnLogo_Algeria_to_Liechtenstein", async ({ page }) => {
     const landingPage = new YtLandingPage(page);
-    const genericUtility = new GenericUtility(page);
 
     await landingPage.openLandingPage();
     await landingPage.openLocationList();
 
     const allLocations = await landingPage.getLocationRows();
-    const locationCount = genericUtility.locationCountToRun(allLocations.length);
+    const locationCount = locationCountToRun(allLocations.length);
 
     // A small count (a push run checks 10) takes its locations from the start of the half, so the run is a sample of this half.
-    const [start, end] = genericUtility.locationRange("first", locationCount, allLocations.length);
+    const [start, end] = locationRange("first", locationCount, allLocations.length);
     console.log("Country codes, first half: locations " + start + " to " + (end - 1) + " (" + locationCount + " locations to check, " + allLocations.length + " on the page)");
 
     const guard = new LoopGuard(page);
@@ -348,16 +346,15 @@ test("verifyingCountryCodeOnLogo_Algeria_to_Liechtenstein", async ({ page }) => 
 
 test("verifyingCountryCodeOnLogo_Lithuania_to_Zimbabwe", async ({ page }) => {
     const landingPage = new YtLandingPage(page);
-    const genericUtility = new GenericUtility(page);
 
     await landingPage.openLandingPage();
     await landingPage.openLocationList();
 
     const allLocations = await landingPage.getLocationRows();
-    const locationCount = genericUtility.locationCountToRun(allLocations.length);
+    const locationCount = locationCountToRun(allLocations.length);
 
     // The second half starts at the real middle of the list, not right after the first half's sample, so it really tests the second half.
-    const [start, end] = genericUtility.locationRange("second", locationCount, allLocations.length);
+    const [start, end] = locationRange("second", locationCount, allLocations.length);
     console.log("Country codes, second half: locations " + start + " to " + (end - 1) + " (" + locationCount + " locations to check, " + allLocations.length + " on the page)");
     // With a very small count a half can be empty (count 1: the second half has no location). A skip with a reason is honest; a pass with 0 checks is not.
     // The hub's problem box lists a skipped test as not passed, which is intended.
@@ -408,7 +405,7 @@ test("verifyingSearchFilterText", async ({ page }) => {
     await landingPage.typeInSearchBox("youtube");
     await genericUtility.clickEnter(landingPage.searchBox);
 
-    const languageCount = genericUtility.languageCountToRun(languages.length);
+    const languageCount = languageCountToRun(languages.length);
 
     const guard = new LoopGuard(page);
     for (let i = 0; i < languageCount && !guard.shouldStop(); i++) {
@@ -449,7 +446,7 @@ test("verifyingSearchFilterLanguage", async ({ page }) => {
     await landingPage.typeInSearchBox("youtube");
     await genericUtility.clickEnter(landingPage.searchBox);
 
-    const languageCount = genericUtility.languageCountToRun(languages.length);
+    const languageCount = languageCountToRun(languages.length);
 
     const guard = new LoopGuard(page);
     for (let i = 0; i < languageCount && !guard.shouldStop(); i++) {

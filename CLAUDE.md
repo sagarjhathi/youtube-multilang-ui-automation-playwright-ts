@@ -53,9 +53,10 @@ utils/SafeActions.ts               click/find with waits, retries, refresh, DOM-
 utils/LoopGuard.ts                 per-item retry, abort rules for the language/location loops
 utils/SoftChecks.ts                soft-check buffer tied to LoopGuard
 utils/LanguageChecks.ts            normalizing, allowed versions, detection helpers
-utils/ReadJSON.ts                  readJson, readJsonByName (rows found by NAME)
+utils/ReadJSON.ts                  readJson, readJsonByName (rows found by NAME), row types
 utils/Canary.ts                    canary mode
 utils/GenericUtility.ts            small shared helpers on a Page
+utils/RunSize.ts                   how many languages or locations a run checks
 utils/Evidence.ts                  screenshots of failures (kept only where something went wrong, with a text note)
 tests/YtMasterSafeActions.spec.ts  the 9 LIVE tests (run on CI in 4 shards)
 tests/FallbackMechanisms.spec.ts   42 OFFLINE tests on fake pages (no network)

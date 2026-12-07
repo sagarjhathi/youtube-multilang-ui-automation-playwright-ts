@@ -8,22 +8,11 @@ const eld: typeof EldType = eldLarge;
 
 const languageNames = new Intl.DisplayNames(['en'], { type: 'language' });
 
-// Languages eld does not support (checked against the eld README list).
-// eld labels them as a close relative instead: af -> nl, id -> ms, bs -> hr.
-export const UNSUPPORTED_BY_ELD = ['af', 'id', 'bs'];
-
-export type CheckStatus = 'PASS' | 'FAIL' | 'FAIL_UNSUPPORTED';
-
-export interface LanguageCheck {
-  status: CheckStatus;
-  expected: string;
-  detected: string;
-  expectedName: string;
-  detectedName: string;
-}
+// eld has no model for Afrikaans (af), Bahasa Indonesia (id) and Bosnian (bs): it labels them as a close relative instead
+// (af -> nl, id -> ms, bs -> hr). Afrikaans and Bahasa Indonesia have "Detection Skipped" in languages.json; Bosanski is expected as Croatian.
 
 /** ISO code -> English language name ('de' -> 'German'). Empty/unknown code -> 'unknown'. */
-export function getLanguageName(code: string): string {
+function getLanguageName(code: string): string {
   if (!code) return 'unknown';
   try {
     return languageNames.of(code) ?? code;
@@ -33,87 +22,8 @@ export function getLanguageName(code: string): string {
 }
 
 /** Detects the language of the text. Returns the ISO code, or '' if eld cannot decide. */
-export function detectLanguageCode(text: string): string {
+function detectLanguageCode(text: string): string {
   return eld.detect(text).language;
-}
-
-/** Detects the language of the text. Returns the English name ('German'), or 'unknown'. */
-export function detectLanguageName(text: string): string {
-  return getLanguageName(detectLanguageCode(text));
-}
-
-/** True if eld has no model for this language code, so a wrong result is expected. */
-export function isUnsupportedByEld(code: string): boolean {
-  return UNSUPPORTED_BY_ELD.includes(code);
-}
-
-/** Compares the detected language of the text with the expected ISO code. */
-export function checkLanguage(text: string, expectedCode: string): LanguageCheck {
-  const detected = detectLanguageCode(text);
-
-  let status: CheckStatus = 'PASS';
-  if (detected !== expectedCode) {
-    status = isUnsupportedByEld(expectedCode) ? 'FAIL_UNSUPPORTED' : 'FAIL';
-  }
-
-  return {
-    status,
-    expected: expectedCode,
-    detected,
-    expectedName: getLanguageName(expectedCode),
-    detectedName: getLanguageName(detected),
-  };
-}
-
-/** Simple boolean version of checkLanguage, handy for expect(...).toBe(true). */
-export function isLanguage(text: string, expectedCode: string): boolean {
-  return detectLanguageCode(text) === expectedCode;
-}
-
-/** Runs checkLanguage for many texts and counts each status. */
-export function summarize(checks: LanguageCheck[]): Record<CheckStatus | 'TOTAL', number> {
-  const summary = { PASS: 0, FAIL: 0, FAIL_UNSUPPORTED: 0, TOTAL: checks.length };
-  for (const check of checks) summary[check.status]++;
-  return summary;
-}
-
-// ---- Name-based helpers: use these when you have language names, not ISO codes ----
-
-/** Lower-case, trim and drop a region suffix: ' English (UK) ' -> 'english'. */
-function normalizeName(name: string): string {
-  return name.replace(/\(.*?\)/g, '').trim().toLowerCase();
-}
-
-// Reverse lookup built once: 'german' -> 'de' (covers every 2-letter code, including ones eld lacks).
-const codeByName = new Map<string, string>();
-for (const a of 'abcdefghijklmnopqrstuvwxyz') {
-  for (const b of 'abcdefghijklmnopqrstuvwxyz') {
-    const code = a + b;
-    const name = languageNames.of(code);
-    if (name && name !== code) codeByName.set(normalizeName(name), code);
-  }
-}
-
-/** 'German' -> 'de'. Region suffixes are ignored ('English (UK)' -> 'en'). Throws if the name is unknown. */
-export function getLanguageCode(name: string): string {
-  const code = codeByName.get(normalizeName(name));
-  if (!code) throw new Error(`Unknown language name: '${name}'`);
-  return code;
-}
-
-/** Compares two language names, ignoring case and region: ('german', 'German') -> true. */
-export function compareLanguageNames(expectedName: string, detectedName: string): boolean {
-  return normalizeName(expectedName) === normalizeName(detectedName);
-}
-
-/** Detects the language of the text and compares it with the expected language NAME ('German'). */
-export function isLanguageName(text: string, expectedName: string): boolean {
-  return compareLanguageNames(expectedName, detectLanguageName(text));
-}
-
-/** Same as checkLanguage, but the expected language is given as a name ('Afrikaans'). */
-export function checkLanguageByName(text: string, expectedName: string): LanguageCheck {
-  return checkLanguage(text, getLanguageCode(expectedName));
 }
 
 // ---- All-in-one detection: null/empty check, trim, retry on cleaned text, never throws ----
