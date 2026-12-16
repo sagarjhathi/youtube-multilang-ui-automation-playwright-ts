@@ -237,6 +237,40 @@ class YtLandingPage {
         return await this.readUntilStable(async () => await this.genericUtility.joinTexts(await this.safeActions.safeFindElements(menuItems)));
     }
 
+    /**
+     * TEMPORARY DIAGNOSTICS (branch diag/side-menu-ci-2026-12-16, remove after ONE CI run, backlog B-26).
+     * Writes one "DIAG" line about the side menu and the page, so a CI log shows WHY the menu has the entries it has
+     * (run #142 showed only 6 entries on CI). It only reads the page, never clicks, and it never throws.
+     */
+    public async logSideMenuDiagnostics(language: string): Promise<void> {
+        try {
+            const info = await this.page.evaluate(() => {
+                const all = Array.from(document.querySelectorAll("ytd-guide-entry-renderer"));
+                const cfg = (window as any).ytcfg;
+                const get = (key: string) => (cfg && cfg.get ? cfg.get(key) : undefined);
+                const isShown = (el: Element) => (el as HTMLElement).offsetParent !== null;
+                return {
+                    url: location.href,
+                    viewport: window.innerWidth + "x" + window.innerHeight,
+                    htmlLang: document.documentElement.lang,
+                    gl: get("GL"),
+                    hl: get("HL"),
+                    clientVersion: get("INNERTUBE_CLIENT_VERSION"),
+                    guideButtonPressed: document.querySelector("#guide-button button")?.getAttribute("aria-pressed"),
+                    entriesTotal: all.length,
+                    entriesShown: all.filter(isShown).length,
+                    sections: document.querySelectorAll("ytd-guide-section-renderer").length,
+                    collapsibleSections: document.querySelectorAll("ytd-guide-collapsible-section-entry-renderer").length,
+                    miniGuideShown: Array.from(document.querySelectorAll("ytd-mini-guide-renderer")).some(isShown),
+                    entriesHiddenText: all.filter(el => !isShown(el)).map(el => (el.textContent ?? "").trim().replace(/\s+/g, " ")).filter(t => t !== "").join(" / "),
+                };
+            });
+            console.log("DIAG | side menu | " + language + " | " + JSON.stringify(info));
+        } catch (e) {
+            console.log("DIAG | side menu | " + language + " | could not read: " + String(e).split("\n")[0]);
+        }
+    }
+
     /** Text of the expanded side menu, all the items joined with a space. */
     public async readExpandedSideMenu(): Promise<string> {
         return await this.readSideMenuText(this.expandedSideMenuEntries);

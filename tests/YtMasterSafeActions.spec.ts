@@ -56,6 +56,7 @@ test.describe(() => {
 
                 await landingPage.pickLanguage(language);
                 await landingPage.expandSideMenuIfCollapsed();
+                await landingPage.logSideMenuDiagnostics(language);    // TEMPORARY (B-26): remove after one CI run
 
                 // YouTube changes this menu in known ways (the "Alternatives" of the data file): the page text has to equal one of the allowed versions
                 const expectedRow = expectedSideMenus.get(language);
