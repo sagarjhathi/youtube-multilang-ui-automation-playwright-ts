@@ -462,6 +462,20 @@ test("P4 settings text: read until it is not empty and stable; a text that stays
     expect(error.message).toContain("Read the settings menu text but it is empty");
 });
 
+test("P6 collapsed menu text: a menu whose labels are not drawn is an error, a normal one is read", async ({ page }) => {
+    const landing = new YtLandingPage(page);
+    const entry = (inner: string) => '<ytd-mini-guide-entry-renderer style="display:block;width:50px;height:20px">' + inner + '</ytd-mini-guide-entry-renderer>';
+    const mini = (entries: string) => '<ytd-mini-guide-renderer class="style-scope ytd-app">' + entries + '</ytd-mini-guide-renderer>';
+
+    await page.setContent(mini(entry("Home") + entry("Shorts")));
+    expect(await landing.readCollapsedSideMenu()).toBe("Home Shorts");
+
+    // the variant of CI runs #145 and #146: the labels are in the page but hidden, so the visible text is empty
+    await page.setContent(mini(entry('<span style="display:none">Home</span>') + entry('<span style="display:none">Shorts</span>')));
+    const error = await failureOf(landing.readCollapsedSideMenu());
+    expect(error.message).toContain("Read the collapsed side menu text but it is empty");
+});
+
 test("P5 the item loop, end to end: an empty settings read plus a failing click are repeated and the test passes", async ({ page }) => {
     // the Vietnamese case of run #47 on a fake page: attempt 1 reads an empty text (failed check) and then a click fails
     const landing = new YtLandingPage(page);

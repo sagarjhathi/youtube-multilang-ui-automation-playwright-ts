@@ -237,85 +237,23 @@ class YtLandingPage {
         return await this.readUntilStable(async () => await this.genericUtility.joinTexts(await this.safeActions.safeFindElements(menuItems)));
     }
 
-    /**
-     * TEMPORARY DIAGNOSTICS (branch diag/side-menu-ci-2026-12-16, remove after ONE CI run, backlog B-26).
-     * Writes one "DIAG" line about the side menu and the page, so a CI log shows WHY the menu has the entries it has
-     * (run #142 showed only 6 entries on CI). It only reads the page, never clicks, and it never throws.
-     */
-    public async logSideMenuDiagnostics(language: string): Promise<void> {
-        try {
-            const info = await this.page.evaluate(() => {
-                const all = Array.from(document.querySelectorAll("ytd-guide-entry-renderer"));
-                const cfg = (window as any).ytcfg;
-                const get = (key: string) => (cfg && cfg.get ? cfg.get(key) : undefined);
-                const isShown = (el: Element) => (el as HTMLElement).offsetParent !== null;
-                return {
-                    url: location.href,
-                    viewport: window.innerWidth + "x" + window.innerHeight,
-                    htmlLang: document.documentElement.lang,
-                    gl: get("GL"),
-                    hl: get("HL"),
-                    clientVersion: get("INNERTUBE_CLIENT_VERSION"),
-                    guideButtonPressed: document.querySelector("#guide-button button")?.getAttribute("aria-pressed"),
-                    entriesTotal: all.length,
-                    entriesShown: all.filter(isShown).length,
-                    sections: document.querySelectorAll("ytd-guide-section-renderer").length,
-                    collapsibleSections: document.querySelectorAll("ytd-guide-collapsible-section-entry-renderer").length,
-                    miniGuideShown: Array.from(document.querySelectorAll("ytd-mini-guide-renderer")).some(isShown),
-                    entriesHiddenText: all.filter(el => !isShown(el)).map(el => (el.textContent ?? "").trim().replace(/\s+/g, " ")).filter(t => t !== "").join(" / "),
-                };
-            });
-            console.log("DIAG | side menu | " + language + " | " + JSON.stringify(info));
-        } catch (e) {
-            console.log("DIAG | side menu | " + language + " | could not read: " + String(e).split("\n")[0]);
-        }
-    }
-
-    /**
-     * TEMPORARY DIAGNOSTICS (B-26, remove after one CI run that shows the data). Same idea as logSideMenuDiagnostics, for the
-     * collapsed (mini) menu: run #145 showed only icons without text on CI. Logs how many mini entries exist and shown, and for each
-     * one its text, aria-label and title. Read-only, never throws.
-     */
-    public async logMiniMenuDiagnostics(language: string): Promise<void> {
-        try {
-            const info = await this.page.evaluate(() => {
-                const cfg = (window as any).ytcfg;
-                const get = (key: string) => (cfg && cfg.get ? cfg.get(key) : undefined);
-                const isShown = (el: Element) => (el as HTMLElement).offsetParent !== null;
-                const entries = Array.from(document.querySelectorAll("ytd-mini-guide-renderer ytd-mini-guide-entry-renderer"));
-                return {
-                    url: location.href,
-                    viewport: window.innerWidth + "x" + window.innerHeight,
-                    htmlLang: document.documentElement.lang,
-                    gl: get("GL"),
-                    hl: get("HL"),
-                    clientVersion: get("INNERTUBE_CLIENT_VERSION"),
-                    guideButtonPressed: document.querySelector("#guide-button button")?.getAttribute("aria-pressed"),
-                    miniGuideShown: Array.from(document.querySelectorAll("ytd-mini-guide-renderer")).some(isShown),
-                    miniEntries: entries.length,
-                    miniEntriesShown: entries.filter(isShown).length,
-                    miniEntryDetails: entries.map(el => ({
-                        text: (el.textContent ?? "").trim().replace(/\s+/g, " "),
-                        aria: el.getAttribute("aria-label"),
-                        title: el.getAttribute("title"),
-                        shown: isShown(el),
-                    })),
-                };
-            });
-            console.log("DIAG | mini menu | " + language + " | " + JSON.stringify(info));
-        } catch (e) {
-            console.log("DIAG | mini menu | " + language + " | could not read: " + String(e).split("\n")[0]);
-        }
-    }
-
     /** Text of the expanded side menu, all the items joined with a space. */
     public async readExpandedSideMenu(): Promise<string> {
         return await this.readSideMenuText(this.expandedSideMenuEntries);
     }
 
-    /** Text of the collapsed side menu, all the items joined with a space. */
+    /**
+     * Text of the collapsed side menu, all the items joined with a space.
+     * An empty text is an error, not a value to compare: on CI runs #145 and #146 YouTube showed the collapsed menu as icons whose
+     * labels are in the page but not drawn (the whole browser session long), so every language read "". The error names that, so
+     * LoopGuard stops after a few rows and the message tells the reader to re-run.
+     */
     public async readCollapsedSideMenu(): Promise<string> {
-        return await this.readSideMenuText(this.collapsedSideMenuEntries);
+        const text = await this.readSideMenuText(this.collapsedSideMenuEntries);
+        if (text.trim() === "") {
+            throw new Error("Read the collapsed side menu text but it is empty: the menu shows icons without text labels (a YouTube variant seen on CI runs #145 and #146), a re-run in a fresh browser gets the normal menu | page=" + this.page.url());
+        }
+        return text;
     }
 
     /** The text of the open settings menu, read once. */
