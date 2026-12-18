@@ -476,6 +476,35 @@ test("P6 collapsed menu text: a menu whose labels are not drawn is an error, a n
     expect(error.message).toContain("Read the collapsed side menu text but it is empty");
 });
 
+test("P7 reduced side menu: the More row is opened once and the whole list is logged, a full menu is left alone", async ({ page }) => {
+    const landing = new YtLandingPage(page);
+    const entry = (text: string, cls = "style-scope ytd-guide-section-renderer") =>
+        '<ytd-guide-entry-renderer class="' + cls + '" style="display:block;width:80px;height:20px">' + text + '</ytd-guide-entry-renderer>';
+
+    // The structure of the reduced menu as read from a Playwright trace of the live page (2026-12-18):
+    // a collapsible section whose header entry (#header-entry) is the More row and whose hidden entries are in #section-items.
+    await page.setContent('<ytd-guide-section-renderer>' + entry("Home") + entry("Shorts") + entry("Subs") +
+      '<ytd-guide-collapsible-section-entry-renderer>' +
+        '<div id="header"><ytd-guide-entry-renderer id="header-entry" style="display:block;width:80px;height:20px">More</ytd-guide-entry-renderer></div>' +
+        '<div id="section-items-wrapper"><div id="section-items" style="display:none">' + entry("Premium", "style-scope ytd-guide-collapsible-section-entry-renderer") + entry("Kids", "style-scope ytd-guide-collapsible-section-entry-renderer") + '</div></div>' +
+      '</ytd-guide-collapsible-section-entry-renderer></ytd-guide-section-renderer>' +
+      '<script>let clicks = 0; document.getElementById("header-entry").addEventListener("click", () => { clicks++; window.moreClicks = clicks;' +
+        'const items = document.getElementById("section-items"); items.style.display = items.style.display === "none" ? "block" : "none"; });</script>');
+
+    await landing.openMoreEntryIfPresent("Fakeish");
+    expect(await page.evaluate(() => (window as unknown as { moreClicks: number }).moreClicks)).toBe(1);
+    expect(logged("Reduced side menu | Fakeish | 6 entries | Home | Shorts | Subs | More | Premium | Kids")).toBe(true);
+
+    await landing.openMoreEntryIfPresent("Fakeish");                // already open: no second click (it would close the section again)
+    expect(await page.evaluate(() => (window as unknown as { moreClicks: number }).moreClicks)).toBe(1);
+
+    // normal full menu: no collapsible section, nothing is clicked or logged
+    logs.length = 0;
+    await page.setContent('<ytd-guide-section-renderer>' + entry("Home") + entry("Shorts") + entry("Subs") + entry("You") + '</ytd-guide-section-renderer>');
+    await landing.openMoreEntryIfPresent("Fakeish");
+    expect(logged("Reduced side menu")).toBe(false);
+});
+
 test("P5 the item loop, end to end: an empty settings read plus a failing click are repeated and the test passes", async ({ page }) => {
     // the Vietnamese case of run #47 on a fake page: attempt 1 reads an empty text (failed check) and then a click fails
     const landing = new YtLandingPage(page);

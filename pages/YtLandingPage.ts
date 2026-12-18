@@ -24,6 +24,8 @@ class YtLandingPage {
 
     // side menu
     private expandedSideMenuEntries: Locator;
+    private sideMenuMoreRow: Locator;           // the "More" row of the reduced side menu (CI runs #142, #147, a local run on 2026-12-18); it opens a collapsible section
+    private sideMenuMoreItems: Locator;         // the entries inside that section
     private collapsedSideMenuEntries: Locator;
 
     // settings menu (the popup of the Settings button)
@@ -49,6 +51,9 @@ class YtLandingPage {
         this.countryCodeLabel = page.locator("(//span[@id='country-code'])[1]");
 
         this.expandedSideMenuEntries = page.locator("//ytd-guide-entry-renderer[@class='style-scope ytd-guide-section-renderer']").filter({ visible: true });
+        // Structure read from a Playwright trace of a local run (2026-12-18): ytd-guide-collapsible-section-entry-renderer > #header > #header-entry (the More row), and #section-items-wrapper > #section-items (the hidden entries)
+        this.sideMenuMoreRow = page.locator("//ytd-guide-collapsible-section-entry-renderer//*[@id='header-entry']").first();
+        this.sideMenuMoreItems = page.locator("//ytd-guide-collapsible-section-entry-renderer//*[@id='section-items']//ytd-guide-entry-renderer");
         this.collapsedSideMenuEntries = page.locator("//ytd-mini-guide-renderer[@class='style-scope ytd-app']//ytd-mini-guide-entry-renderer");
 
         this.settingsMenu = page.locator("//ytd-multi-page-menu-renderer");
@@ -139,6 +144,26 @@ class YtLandingPage {
             await this.sideMenuButton.click();
             await this.expandedSideMenuEntries.first().waitFor({ timeout: 5000 }).catch(() => {});
         }
+    }
+
+    /**
+     * The reduced side menu (CI runs #142 and #147, a local run on 2026-12-18) lists only a few entries and a "More" row; the other entries
+     * sit in a collapsible section until that row is clicked. Opens it once when it is there and still closed, does nothing on the normal
+     * full menu (which has no collapsible section). The text of the opened list is NOT what the expected data holds (it has YouTube Premium,
+     * Music, Kids, Labs, ... and no You/History), so the compare still fails; the logged text is the material for a second expected layout.
+     */
+    public async openMoreEntryIfPresent(language: string): Promise<void> {
+        if (!(await this.sideMenuMoreRow.isVisible())) {
+            return;
+        }
+        if (!(await this.sideMenuMoreItems.first().isVisible())) {
+            console.log("The side menu shows a More row (reduced menu), opening it");
+            await this.sideMenuMoreRow.click();
+            await this.sideMenuMoreItems.first().waitFor({ state: "visible", timeout: 5000 }).catch(() => console.log("The More entries did not show up after the click"));
+        }
+        const entries = await this.page.locator("//ytd-guide-entry-renderer").filter({ visible: true }).all();
+        const texts = await Promise.all(entries.map(async entry => (await entry.innerText()).trim().replace(/\s+/g, " ")));
+        console.log("Reduced side menu | " + language + " | " + texts.length + " entries | " + texts.join(" | "));
     }
 
     /**

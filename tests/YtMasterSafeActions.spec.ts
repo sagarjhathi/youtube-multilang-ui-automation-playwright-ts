@@ -56,6 +56,7 @@ test.describe(() => {
 
                 await landingPage.pickLanguage(language);
                 await landingPage.expandSideMenuIfCollapsed();
+                await landingPage.openMoreEntryIfPresent(language);    // the reduced menu hides most entries behind a More row; this only logs its full text (the compare below still uses the full-menu data)
 
                 // YouTube changes this menu in known ways (the "Alternatives" of the data file): the page text has to equal one of the allowed versions
                 const expectedRow = expectedSideMenus.get(language);
