@@ -271,6 +271,43 @@ class YtLandingPage {
         }
     }
 
+    /**
+     * TEMPORARY DIAGNOSTICS (B-26, remove after one CI run that shows the data). Same idea as logSideMenuDiagnostics, for the
+     * collapsed (mini) menu: run #145 showed only icons without text on CI. Logs how many mini entries exist and shown, and for each
+     * one its text, aria-label and title. Read-only, never throws.
+     */
+    public async logMiniMenuDiagnostics(language: string): Promise<void> {
+        try {
+            const info = await this.page.evaluate(() => {
+                const cfg = (window as any).ytcfg;
+                const get = (key: string) => (cfg && cfg.get ? cfg.get(key) : undefined);
+                const isShown = (el: Element) => (el as HTMLElement).offsetParent !== null;
+                const entries = Array.from(document.querySelectorAll("ytd-mini-guide-renderer ytd-mini-guide-entry-renderer"));
+                return {
+                    url: location.href,
+                    viewport: window.innerWidth + "x" + window.innerHeight,
+                    htmlLang: document.documentElement.lang,
+                    gl: get("GL"),
+                    hl: get("HL"),
+                    clientVersion: get("INNERTUBE_CLIENT_VERSION"),
+                    guideButtonPressed: document.querySelector("#guide-button button")?.getAttribute("aria-pressed"),
+                    miniGuideShown: Array.from(document.querySelectorAll("ytd-mini-guide-renderer")).some(isShown),
+                    miniEntries: entries.length,
+                    miniEntriesShown: entries.filter(isShown).length,
+                    miniEntryDetails: entries.map(el => ({
+                        text: (el.textContent ?? "").trim().replace(/\s+/g, " "),
+                        aria: el.getAttribute("aria-label"),
+                        title: el.getAttribute("title"),
+                        shown: isShown(el),
+                    })),
+                };
+            });
+            console.log("DIAG | mini menu | " + language + " | " + JSON.stringify(info));
+        } catch (e) {
+            console.log("DIAG | mini menu | " + language + " | could not read: " + String(e).split("\n")[0]);
+        }
+    }
+
     /** Text of the expanded side menu, all the items joined with a space. */
     public async readExpandedSideMenu(): Promise<string> {
         return await this.readSideMenuText(this.expandedSideMenuEntries);

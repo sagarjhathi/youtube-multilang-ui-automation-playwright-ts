@@ -110,8 +110,10 @@ test("verifyingSideMenuLanguage_Expanded", async ({ page }) => {
 
             await landingPage.pickLanguage(language);
             await landingPage.expandSideMenuIfCollapsed();
+            await landingPage.logSideMenuDiagnostics(language);    // TEMPORARY (B-26): remove after one CI run
 
             const sideMenuText = await landingPage.readExpandedSideMenu();
+            console.log("DIAG | detection text | " + language + " | " + sideMenuText.length + " chars | " + JSON.stringify(sideMenuText));    // TEMPORARY (B-26)
 
             checkDetectedLanguage(language, sideMenuText, canary(languages[i]["Expected Language"], i, 1), "side menu", languages[i]["Detection Skipped"]);
             if (languages[i]["Detection Skipped"]) {
@@ -166,6 +168,7 @@ test.describe(() => {
                 console.log(language + "  row " + i);
 
                 await landingPage.pickLanguage(language);
+                await landingPage.logMiniMenuDiagnostics(language);    // TEMPORARY (B-26): remove after one CI run
 
                 const actualText = await landingPage.readCollapsedSideMenu();
                 // Most rows have one expected text. A row with "Alternatives" (same idea as the expanded menu) has a few allowed versions.
@@ -221,6 +224,7 @@ test("verifyingSideMenuLanguage_Collapsed", async ({ page }) => {
             await landingPage.pickLanguage(language);
 
             const sideMenuText = await landingPage.readCollapsedSideMenu();
+            console.log("DIAG | detection text | " + language + " | " + sideMenuText.length + " chars | " + JSON.stringify(sideMenuText));    // TEMPORARY (B-26)
 
             // Known weak spot, left as it is on purpose: the collapsed menu has only 3 or 4 short entries (14 to 46 characters), so this is the
             // least reliable detection. It passed 53 of 53 in run #123, and the exact <html lang> check below still tells every language apart.
