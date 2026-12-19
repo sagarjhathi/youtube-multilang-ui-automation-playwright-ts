@@ -282,7 +282,7 @@ class YtLandingPage {
     public async readCollapsedSideMenu(): Promise<string> {
         const text = await this.readSideMenuText(this.collapsedSideMenuEntries);
         if (text.trim() === "") {
-            throw new Error("Read the collapsed side menu text but it is empty: the menu shows icons without text labels (a YouTube variant seen on CI runs #145 and #146), a re-run in a fresh browser gets the normal menu | page=" + this.page.url());
+            throw new Error("Read the collapsed side menu text but it is empty: the menu shows icons without text labels (a YouTube variant seen on CI runs #145, #146, #148 and #150). It lasts the whole browser session and can also hit the whole-test retry, so this is not a wording failure; run the test again later | page=" + this.page.url());
         }
         return text;
     }

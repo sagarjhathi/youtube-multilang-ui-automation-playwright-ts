@@ -59,7 +59,7 @@ utils/GenericUtility.ts            small shared helpers on a Page
 utils/RunSize.ts                   how many languages or locations a run checks
 utils/Evidence.ts                  screenshots of failures (kept only where something went wrong, with a text note)
 tests/YtMasterSafeActions.spec.ts  the 9 LIVE tests (run on CI in 4 shards)
-tests/FallbackMechanisms.spec.ts   47 OFFLINE tests on fake pages (no network)
+tests/FallbackMechanisms.spec.ts   48 OFFLINE tests on fake pages (no network)
 .github/workflows/playwright.yml   CI: offline-checks -> test (4 shards) -> merge-reports (+ notify-offline-failure)
 .github/pages/index.html           landing page of the report hub
 docs/                              GIT-IGNORED local notes: HANDOFF (live state), STATUS (counts, backlog), DECISIONS, LESSONS,
@@ -67,7 +67,7 @@ docs/                              GIT-IGNORED local notes: HANDOFF (live state)
 .claude/                           GIT-IGNORED local: settings.json, skills, agents
 ```
 
-**Test counts** (from `npx playwright test --list`, run 2026-12-19): 56 tests in 2 files = 9 live + 47 offline (H4c, H4d new on 2026-12-03, D7 and H4e new on 2026-12-05, P6 and P7 new on 2026-12-18, H7 to H9 new on 2026-12-19; P7 rewritten for the new side menu layout). With `BROWSERS=all` the live spec lists 45 (9 per browser). A real CI report of 2026-11-20 showed 9 of 9 live tests (read from the published Playwright report).
+**Test counts** (from `npx playwright test --list`, run 2026-12-19): 57 tests in 2 files = 9 live + 48 offline (H4c, H4d new on 2026-12-03, D7 and H4e new on 2026-12-05, P6 and P7 new on 2026-12-18, H7 to H10 new on 2026-12-19; P7 rewritten for the new side menu layout). With `BROWSERS=all` the live spec lists 45 (9 per browser). A real CI report of 2026-11-20 showed 9 of 9 live tests (read from the published Playwright report).
 
 **Git-ignored:** `docs/`, `.claude/`, `CLAUDE.local.md`, `.env`, `.env.*`, `node_modules/`, `test-results/`, `playwright-report/`, `blob-report/`, `allure-results/`, `allure-report/`. **Tracked:** everything else, including `CLAUDE.md`. Nothing under `docs/` or `.claude/` is tracked (checked with `git ls-files` and `git ls-files -ci --exclude-standard`, both empty on 2026-11-22). Only `CLAUDE.md` is tracked of the agent setup files; the rest are local and ignored, so where they live does not matter.
 

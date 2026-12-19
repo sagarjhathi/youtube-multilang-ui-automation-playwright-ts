@@ -532,7 +532,8 @@ const sideMenuRows = readJson("expectedSideMenuExpanded.json");
 /** The allowed texts of a language, built from its row in the data file. */
 function allowedTexts(language: string): string[] {
     const row = sideMenuRows.find((candidate: { [column: string]: string }) => candidate["Language"] === language);
-    return allowedVersions(row["Expected Text"], row["Alternatives"]).map(version => version.text);
+    // only the placeholders of the usual text, same as the test: {charts} belongs to the new layout text
+    return allowedVersions(row["Expected Text"], alternativesUsedBy(row["Expected Text"], row["Alternatives"])).map(version => version.text);
 }
 
 /** True when the page text equals one of the allowed texts (the page text is cleaned the way the test cleans it). */
@@ -708,9 +709,15 @@ test("H6 data check: every language has its placeholders once, no empty group, n
         const language = row["Language"];
         const alternatives = row["Alternatives"] as { [placeholder: string]: string[] };
         for (const placeholder of Object.keys(alternatives)) {
+            // a placeholder belongs to the usual text or to the new layout text (H7 and H10 check the new one); it has to be in one of them
             const count = row["Expected Text"].split("{" + placeholder + "}").length - 1;
-            if (count !== 1) problems.push(language + ": {" + placeholder + "} appears " + count + " times in the base text");
+            const countNew = (row["Expected Text New Layout"] ?? "").split("{" + placeholder + "}").length - 1;
+            if (count > 1) problems.push(language + ": {" + placeholder + "} appears " + count + " times in the base text");
+            if (count + countNew === 0) problems.push(language + ": {" + placeholder + "} is in neither text");
             if (alternatives[placeholder].length === 0) problems.push(language + ": no options for " + placeholder);
+        }
+        for (const placeholder of Object.keys(alternativesUsedBy(row["Expected Text"], alternatives))) {
+            if (row["Expected Text"].split("{" + placeholder + "}").length - 1 !== 1) problems.push(language + ": {" + placeholder + "} must appear once");
         }
         const texts = allowedTexts(language);
         if (new Set(texts).size !== texts.length) problems.push(language + ": two versions give the same text");
@@ -799,10 +806,62 @@ test("H9 new layout alternatives: only the placeholders of the chosen text are u
 
     // the same two Home wordings as the usual row (run #121); a third one fails
     const az = (home: string) => home + " Shorts Abunəliklər YouTube Premium YouTube Kids Film və TV Musiqi Canlı Oyunlar Oynanıla bilənlər Üzvlüklər";
-    expect(newLayoutVersions("Azərbaycan").length, "2 Home wordings x 2 Premium wordings").toBe(4);
+    expect(newLayoutVersions("Azərbaycan").length, "2 Home wordings x 2 Premium wordings x Charts (none or the word)").toBe(8);
     expect(isNewLayoutAllowed("Azərbaycan", az("Ev")), "old Home wording").toBe(true);
     expect(isNewLayoutAllowed("Azərbaycan", az("Əsas səhifə")), "new Home wording (seen on CI run #148)").toBe(true);
     expect(isNewLayoutAllowed("Azərbaycan", az("Ana səhifə")), "a third Home wording must fail").toBe(false);
+});
+
+
+test("H10 Charts is optional in the new layout (Java nightly #705): both forms are allowed, a wrong place, a doubled or a usual-menu Charts is rejected", async () => {
+    // The forms of a language: the new text with {premium} and {home} filled with their first option, and {charts} empty or the word.
+    const forms = (language: string) => {
+        const row = sideMenuRows.find((candidate: { [column: string]: string }) => candidate["Language"] === language);
+        const alternatives = row["Alternatives"] as { [placeholder: string]: string[] };
+        const word = alternatives["charts"][1];
+        const filled = row["Expected Text New Layout"].replace("{premium}", alternatives["premium"][0]).replace("{home}", (alternatives["home"] ?? [""])[0]);
+        const [head, tail] = filled.split("{charts}");
+        return { word, head, tail, without: head + tail, with: head + word + tail };
+    };
+
+    const problems: string[] = [];
+    for (const row of sideMenuRows) {
+        const language = row["Language"];
+        const alternatives = row["Alternatives"] as { [placeholder: string]: string[] };
+        // data: exactly the options ["", word], and {charts} only in the new text (never in the usual one)
+        if (JSON.stringify(alternatives["charts"]?.slice(0, 1)) !== '[""]' || alternatives["charts"].length !== 2 || alternatives["charts"][1].trim() === "") {
+            problems.push(language + ': charts must be ["", "<word>"]');
+            continue;
+        }
+        if (row["Expected Text"].includes("{charts}")) problems.push(language + ": the usual text must not have {charts}");
+        if (row["Expected Text New Layout"].split("{charts}").length - 1 !== 1) problems.push(language + ": {charts} must appear once in the new text");
+        if ("charts" in alternativesUsedBy(row["Expected Text"], alternatives)) problems.push(language + ": the usual menu would use the charts option");
+
+        const f = forms(language);
+        const mustBeAllowed: [string, string][] = [["without Charts", f.without], ["with Charts", f.with]];
+        const mustBeRejected: [string, string][] = [
+            ["Charts at the end",            f.without + " " + f.word],
+            ["Charts at the start",          f.word + " " + f.without],
+            ["Charts twice",                 f.head + f.word + " " + f.word + f.tail],
+            ["the usual menu text",          allowedTexts(language)[0]],
+        ];
+        for (const [why, text] of mustBeAllowed) if (!isNewLayoutAllowed(language, text)) problems.push(language + ": should be allowed: " + why);
+        for (const [why, text] of mustBeRejected) if (isNewLayoutAllowed(language, text)) problems.push(language + ": should be rejected: " + why);
+        // the usual column still rejects both new forms
+        for (const [why, text] of mustBeAllowed) if (isAllowed(language, text)) problems.push(language + ": the usual column accepts the new text " + why);
+        // the usual menu is not widened: same number of allowed texts as before (slot x premium x home/you/movies options)
+        if (allowedTexts(language).some(text => text.includes(f.word) && !row["Expected Text"].includes(f.word))) problems.push(language + ": the usual texts contain the Charts word");
+    }
+    expect(problems).toEqual([]);
+
+    // a spelled-out case that does not depend on the helpers above
+    const english = "Home Shorts Subscriptions YouTube Premium YouTube Kids Movies & TV Music Live Gaming Podcasts Playables Memberships";
+    expect(isNewLayoutAllowed("English (US)", english.replace("Live Gaming", "Live Charts Gaming")), "Charts after Live").toBe(true);
+    expect(isNewLayoutAllowed("English (US)", english), "no Charts").toBe(true);
+    expect(isNewLayoutAllowed("English (US)", english.replace("Live Gaming", "Charts Live Gaming")), "Charts before Live").toBe(false);
+    expect(isNewLayoutAllowed("English (US)", english.replace("Live Gaming", "Live Gaming Charts")), "Charts after Gaming").toBe(false);
+    expect(isNewLayoutAllowed("English (US)", english.replace("Live Gaming", "Live Charts Charts Gaming")), "Charts twice").toBe(false);
+    expect(allowedTexts("English (US)").length, "the usual menu keeps its 3 x 2 texts").toBe(6);
 });
 
 
