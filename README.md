@@ -11,7 +11,7 @@ The tests run against the **live** youtube.com, signed out, in a real browser. N
 
 | Test | What it verifies |
 |---|---|
-| `verifyingSideMenuText_Expanded` | Expanded side-menu text for each language equals one of the allowed versions of the expected text in the data file (YouTube Music, YouTube TV and YouTube Labs are left out; see "Allowed versions" below) |
+| `verifyingSideMenuText_Expanded` | Expanded side-menu text for each language equals one of the allowed versions of the expected text in the data file, for the side menu layout the page shows (the usual menu or the new one with a "More" group); YouTube Music, YouTube TV and YouTube Labs are left out; see "Allowed versions" below |
 | `verifyingSideMenuLanguage_Expanded` | The side-menu text is detected as the expected language, and `<html lang>` has the expected value |
 | `verifyingSideMenuText_Collapsed` | Collapsed side-menu text for each language equals the expected text |
 | `verifyingSideMenuLanguage_Collapsed` | Detected language and `<html lang>` for the collapsed menu |
@@ -122,7 +122,7 @@ docs/                           working notes (local only, git-ignored)
 
 | File | Used for |
 |---|---|
-| `expectedSideMenuExpanded.json` | Expected expanded side-menu text per language |
+| `expectedSideMenuExpanded.json` | Expected expanded side-menu text per language, in two columns: `Expected Text` (the usual menu) and `Expected Text New Layout` (the new menu with a "More" group) |
 | `expectedSideMenuCollapsed.json` | Expected collapsed side-menu text per language; a row may have `Alternatives` like the expanded file (only Azərbaycan and Svenska do) |
 | `languages.json` | **The list of languages the tests go through**, one row each: `Language`, `Expected Language` (what eld has to detect), `Expected Attribute` (the `<html lang>` value), `Detection Skipped` (true for the 2 languages eld cannot detect) |
 | `countryCodes.json` | Expected country code per region, found by the location's name (a location that is new on the page stops with "No row for X in countryCodes.json") |
@@ -146,6 +146,8 @@ The expected texts are looked up by language name (`readJsonByName` in `utils/Re
 ```
 
 The test fills each placeholder with each of its options (3 x 2 = 6 texts here; `""` means the entry is missing) and the page text has to equal one of them. The first option of each list is the usual one: a failure is shown against it. The log says which version matched, for example `version: slot=Regstreeks premium=YouTube Premium`. To allow a new form, add its text to the list in the data file (for example a new promo wording to `premium`); no code changes. `YouTube Music`, `YouTube TV` and `YouTube Labs` are removed from both sides before comparing.
+
+**Two layouts.** YouTube serves one of two expanded side menus per browser session (seen on CI runs #142 and #147 to #148, on a local run, and in the Java twin). The usual one lists Home, Shorts, Subscriptions, You, History, ... Report history. The new one lists only Home, Shorts and Subscriptions and folds the rest behind a "More" row (YouTube Premium, Music, Kids, ..., Memberships; no You, History or Report history). The test asks the page which one it shows, opens "More" once in the new menu (clicking it again would fold it), and compares against the matching column: `Expected Text` for the usual menu, `Expected Text New Layout` for the new one. Each column accepts only its own menu; the offline tests H7 to H9 check that the two never accept each other's text. The new text uses `{premium}` (and `{home}` for Azərbaycan) from the same `Alternatives`, but never `{slot}`: the Live entry is written out in the text. The log line `Side menu layout | <language> | new|usual` shows which one was read, and the summary counts `new layout`. The new texts were first captured live in the Java twin (India) and matched CI run #148 (US) on all 53 languages. When a run shows another wording of the new menu, add it to `Alternatives` (or write it into the text); do not loosen the compare.
 
 The expected text comes from the live site, so it goes out of date when YouTube changes its menus. When a check starts failing on many languages at once with the same small difference, the sheet is probably stale.
 
