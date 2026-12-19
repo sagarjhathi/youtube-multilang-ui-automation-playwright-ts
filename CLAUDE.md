@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Project rules for every AI session in this repository (TypeScript + Playwright). This file is tracked in git, so a fresh clone starts with the rules. Facts were first checked on 2026-11-22 (later lines carry their own dates, counts re-checked 2026-12-01) against the repo, `git log`, `npx tsc --noEmit -p .` (clean) and `npx playwright test --list`. Anything not run or read is marked UNVERIFIED. Facts that change (test counts, run results, branch list) live in `docs/STATUS.md`, not here; a number in this file says where and when it was checked.
+Project rules for every AI session in this repository (TypeScript + Playwright). This file is tracked in git, so a fresh clone starts with the rules. Facts were first checked on 2026-11-22 (later lines carry their own dates, counts re-checked 2026-12-19) against the repo, `git log`, `npx tsc --noEmit -p .` (clean) and `npx playwright test --list`. Anything not run or read is marked UNVERIFIED. Facts that change (test counts, run results, branch list) live in `docs/STATUS.md`, not here; a number in this file says where and when it was checked.
 
 ## 0. Start-of-session habit
 
@@ -79,7 +79,7 @@ Run from the repo root. Status: **verified** = run on 2026-11-22; otherwise UNVE
 |---|---|---|
 | Typecheck | `npm run typecheck` (= `tsc --noEmit -p .`, local TypeScript 7.0.2) | **verified**, exit 0 |
 | Lint | none. The repo has no lint tool and no lint script | verified by reading `package.json` |
-| Unit tests | none separate; the OFFLINE suite is the fast check: `npm run offline-checks` (= `playwright test tests/FallbackMechanisms.spec.ts`) | **verified** 2026-12-05: 41 passed + 1 flaky (W1, on purpose), 29.4 s |
+| Unit tests | none separate; the OFFLINE suite is the fast check: `npm run offline-checks` (= `playwright test tests/FallbackMechanisms.spec.ts`) | **verified** 2026-12-19: 50 passed + 1 flaky (W1, on purpose), about 40 s (once 2 flaky, B-30) |
 | One offline test | `npx playwright test tests/FallbackMechanisms.spec.ts -g "H4b"` | **verified** (passed) |
 | List tests | `npm run list-tests` (= `playwright test --list`, 60); `npx playwright test tests/YtMasterSafeActions.spec.ts --list` (9) | **verified** |
 | One live case | `npx playwright test tests/YtMasterSafeActions.spec.ts -g "verifyingSearchFilterText$"` | UNVERIFIED today; LIVE, ask first |
@@ -118,7 +118,7 @@ Machine notes: no `python`, `jq` or `gh` on the owner's PC; use `node` and `curl
   - Each item runs inside `LoopGuard` (`itemPassed()`, `retryAfterFailure()`, `shouldStop()`): one retry per item; abort after 3 environment or 5 other failures in a row.
   - All loops start at row 0. Rows are found by NAME (`readJsonByName`); a duplicate name stops the test.
   - Missing data or a missing page option throws an error that names it; it never silently passes. A skipped detection (`Detection Skipped` in `languages.json`: Afrikaans, Bahasa Indonesia) is logged as skipped and the `<html lang>` check still runs. The code has no `test.skip` (grep, 2026-11-22).
-  - Text compares are case-sensitive after normalization (`normalizeForCompare`). The expanded menu compares against **allowed versions**: base text with `{placeholders}`; the row's `Alternatives` object lists the options (`""` = entry missing); every combination is allowed.
+  - Text compares are case-sensitive after normalization (`normalizeForCompare`). The expanded menu compares against **allowed versions**: base text with `{placeholders}`; the row's `Alternatives` object lists the options (`""` = entry missing); every combination is allowed. YouTube serves two forms of the expanded menu and two of the collapsed one per browser session, so each of those two text tests picks its base column by what the page shows: `Expected Text` (usual) or `Expected Text New Layout` (expanded: the new menu with a "More" group; collapsed: the icon-only menu read from aria-labels), and each column accepts only its own menu (D35, D38).
 - **Git:** branches seen: `master` (used) and `recovery` (old, merged by PRs #1 and #2); remote also has `gh-pages` (published reports; never touch by hand). The workflow triggers on `main` and `master`, but no `main` exists. **The owner makes every commit and push.** No commit-message format or branching convention is defined here.
 - **CI:** workflow `Playwright tests`. Jobs: `offline-checks` (runs the offline suite first; if it fails the rest is skipped) -> `test` (matrix of 4 shards, `--shard=i/4`, `fail-fast` off) -> `merge-reports` (merges blob reports, Allure, coverage check, publishes to `gh-pages`, stays green) plus `notify-offline-failure`. Triggers: push and pull_request on main/master, manual run with switches `canary`, `check_failed_tests`, `check_lost_shard`, and nightly cron `13 20 * * *` UTC (01:43 IST). `concurrency` group per ref cancels older runs; publishing has its own lock `gh-pages-publish`; pull requests build reports but never publish. Discord messages (secret `YT_PLAYWRIGHT`): each shard start, the merge-reports result, offline-check failure; all `continue-on-error: true`.
 
@@ -140,7 +140,7 @@ Machine notes: no `python`, `jq` or `gh` on the owner's PC; use `node` and `curl
 
 ## 7. Do-not list
 
-- **Never evade the live site's bot detection.** No stealth settings, user-agent or fingerprint changes, proxies, challenge solving or human-like input tricks. Handling is: click the site's own "continue" button, reload once, otherwise skip with the reason. The flag `--disable-blink-features=AutomationControlled` (it hid the automation flag) was removed from `playwright.config.ts` on the owner's decision (2026-11-22); do not add it back or anything like it. UNVERIFIED: no live run was done after the removal, so whether YouTube behaves differently is not known yet.
+- **Never evade the live site's bot detection.** No stealth settings, user-agent or fingerprint changes, proxies, challenge solving or human-like input tricks. Handling is: click the site's own "continue" button, reload once, otherwise skip with the reason. The flag `--disable-blink-features=AutomationControlled` (it hid the automation flag) was removed from `playwright.config.ts` on the owner's decision (2026-11-22); do not add it back or anything like it. Checked since (STATUS B-3): a local live run on 2026-12-16 passed and the nightlies #135 to #141 were 9 of 9 green without the flag; every later CI run also ran without it.
 - No loops, big parallel batches or data collection with live runs. One case, after asking.
 - A skip is not a pass, and a green workflow is not proof of testing. (The test step has no `continue-on-error`; only the three Discord steps do. Checked by grep.)
 - Never leave a test that could not check something by a silent early exit or a bare return: throw an error that names the problem, or `test.skip` with a reason.
@@ -167,6 +167,8 @@ Machine notes: no `python`, `jq` or `gh` on the owner's PC; use `node` and `curl
 | allowed versions | the set of accepted side-menu texts: base text with `{placeholders}` filled with every combination of its alternatives |
 | slot (Live / Hype) | the side-menu entry that YouTube shows as Live, Hype or not at all (`{slot}`) |
 | Premium flip | the "YouTube Premium" entry sometimes replaced by a localized promo with a price (`{premium}`) |
+| new layout | the second expanded side menu: Home, Shorts, Subscriptions and a folded "More" group; own column `Expected Text New Layout`, optional `{charts}` entry after Live (D35, D36) |
+| icon-only | the collapsed menu whose words are only the aria-label of each entry's `a#endpoint` link; own column `Expected Text New Layout` in expectedSideMenuCollapsed.json (D38) |
 | SafeActions | click/find helpers with waits, retry, refresh, DOM-click fallback |
 | LoopGuard | per-item retry and abort rules for a language/location loop |
 | SoftChecks | soft-assertion buffer; a failed attempt's failed checks are dropped when the item is retried |
