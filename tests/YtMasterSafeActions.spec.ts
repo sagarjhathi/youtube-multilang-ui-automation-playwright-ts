@@ -8,7 +8,7 @@ import { canary } from "../utils/Canary";
 import { softCheck } from "../utils/SoftChecks";
 import {
     checkDetectedLanguage, checkLanguageAttribute, normalizeForCompare,
-    allowedVersions, removeOptionalEntries, logComparison,
+    allowedVersions, alternativesUsedBy, removeOptionalEntries, logComparison,
 } from "../utils/LanguageChecks";
 
 // Retries: a failing language / location is retried on its own inside the loop (see LoopGuard), and a test that still
@@ -56,19 +56,33 @@ test.describe(() => {
 
                 await landingPage.pickLanguage(language);
                 await landingPage.expandSideMenuIfCollapsed();
-                await landingPage.openMoreEntryIfPresent(language);    // the reduced menu hides most entries behind a More row; this only logs its full text (the compare below still uses the full-menu data)
+                // YouTube serves one of two expanded menus per browser session: the usual one, or the new one that folds most entries behind a
+                // "More" row. Each has its own expected text and accepts only its own menu (a wrong text still fails in either one).
+                const newLayout = await landingPage.isNewSideMenuLayout();
+                console.log("Side menu layout | " + language + " | " + (newLayout ? "new" : "usual"));
 
                 // YouTube changes this menu in known ways (the "Alternatives" of the data file): the page text has to equal one of the allowed versions
                 const expectedRow = expectedSideMenus.get(language);
-                const versions = allowedVersions(canary(expectedRow["Expected Text"], i, 0), expectedRow["Alternatives"] ?? {});
+                const baseColumn = newLayout ? "Expected Text New Layout" : "Expected Text";
+                const baseText = expectedRow[baseColumn];
+                if (!baseText || baseText.trim() === "") {
+                    throw new Error('No "' + baseColumn + '" for ' + language + " in expectedSideMenuExpanded.json");
+                }
+                // the new text has no {slot}, so only the placeholders that stand in the chosen text are used
+                const versions = allowedVersions(canary(baseText, i, 0), alternativesUsedBy(baseText, expectedRow["Alternatives"] ?? {}));
                 // Whitespace: removeOptionalEntries also squeezes every run of whitespace, new lines included, into one space.
                 // The collapsed and search filter tests use normalizeForCompare, which keeps new lines, so they are stricter about layout.
-                const actual = removeOptionalEntries(await landingPage.readExpandedSideMenu());
+                const actual = removeOptionalEntries(newLayout ? await landingPage.readNewLayoutSideMenu() : await landingPage.readExpandedSideMenu());
                 const matched = versions.find(version => version.text === actual);
                 const expected = matched ? actual : versions[0].text;      // nothing matches: the failure shows the difference to the usual version
                 logComparison("Side menu", language, actual, expected, " | version: " + (matched ? matched.description : "none of the " + versions.length + " matches"));
                 if (!matched) {
                     guard.countForSummary("unknown version");
+                } else if (newLayout) {
+                    guard.countForSummary("new layout");
+                    if (matched !== versions[0]) {
+                        guard.countForSummary("other version");
+                    }
                 } else if (matched === versions[0]) {
                     guard.countForSummary("usual version");
                 } else {

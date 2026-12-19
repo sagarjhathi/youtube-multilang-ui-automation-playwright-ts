@@ -3,7 +3,7 @@ import { test, expect, Page, TestInfo } from "@playwright/test";
 import SafeActions from "../utils/SafeActions";
 import { LoopGuard } from "../utils/LoopGuard";
 import { softCheck, stopCollecting } from "../utils/SoftChecks";
-import { allowedVersions, removeOptionalEntries, normalizeForCompare } from "../utils/LanguageChecks";
+import { allowedVersions, alternativesUsedBy, removeOptionalEntries, normalizeForCompare } from "../utils/LanguageChecks";
 import { readJson, readJsonByName } from "../utils/ReadJSON";
 import { languageCountToRun, locationCountToRun, locationRange } from "../utils/RunSize";
 import YtLandingPage from "../pages/YtLandingPage";
@@ -476,13 +476,14 @@ test("P6 collapsed menu text: a menu whose labels are not drawn is an error, a n
     expect(error.message).toContain("Read the collapsed side menu text but it is empty");
 });
 
-test("P7 reduced side menu: the More row is opened once and the whole list is logged, a full menu is left alone", async ({ page }) => {
+test("P7 new side menu layout: the More group is opened once, the More row is not read, a usual menu is left alone", async ({ page }) => {
     const landing = new YtLandingPage(page);
     const entry = (text: string, cls = "style-scope ytd-guide-section-renderer") =>
         '<ytd-guide-entry-renderer class="' + cls + '" style="display:block;width:80px;height:20px">' + text + '</ytd-guide-entry-renderer>';
+    const clicks = () => page.evaluate(() => (window as unknown as { moreClicks: number }).moreClicks);
 
-    // The structure of the reduced menu as read from a Playwright trace of the live page (2026-12-18):
-    // a collapsible section whose header entry (#header-entry) is the More row and whose hidden entries are in #section-items.
+    // The structure of the new menu as read from a Playwright trace of the live page (2026-12-18, confirmed by CI run #148):
+    // a collapsible section whose header entry (#header-entry) is the More row and whose folded entries are in #section-items.
     await page.setContent('<ytd-guide-section-renderer>' + entry("Home") + entry("Shorts") + entry("Subs") +
       '<ytd-guide-collapsible-section-entry-renderer>' +
         '<div id="header"><ytd-guide-entry-renderer id="header-entry" style="display:block;width:80px;height:20px">More</ytd-guide-entry-renderer></div>' +
@@ -491,18 +492,18 @@ test("P7 reduced side menu: the More row is opened once and the whole list is lo
       '<script>let clicks = 0; document.getElementById("header-entry").addEventListener("click", () => { clicks++; window.moreClicks = clicks;' +
         'const items = document.getElementById("section-items"); items.style.display = items.style.display === "none" ? "block" : "none"; });</script>');
 
-    await landing.openMoreEntryIfPresent("Fakeish");
-    expect(await page.evaluate(() => (window as unknown as { moreClicks: number }).moreClicks)).toBe(1);
-    expect(logged("Reduced side menu | Fakeish | 6 entries | Home | Shorts | Subs | More | Premium | Kids")).toBe(true);
+    expect(await landing.isNewSideMenuLayout()).toBe(true);
+    expect(await landing.readNewLayoutSideMenu(), "the More row itself is not part of the text").toBe("Home Shorts Subs Premium Kids");
+    expect(await clicks()).toBe(1);
+    expect(await landing.isNewSideMenuLayout(), "stays true after More is open").toBe(true);
 
-    await landing.openMoreEntryIfPresent("Fakeish");                // already open: no second click (it would close the section again)
-    expect(await page.evaluate(() => (window as unknown as { moreClicks: number }).moreClicks)).toBe(1);
+    expect(await landing.readNewLayoutSideMenu()).toBe("Home Shorts Subs Premium Kids");
+    expect(await clicks(), "already open: no second click (it would fold the group again)").toBe(1);
 
-    // normal full menu: no collapsible section, nothing is clicked or logged
-    logs.length = 0;
+    // the usual full menu: no More row, nothing is clicked, the usual read is unchanged
     await page.setContent('<ytd-guide-section-renderer>' + entry("Home") + entry("Shorts") + entry("Subs") + entry("You") + '</ytd-guide-section-renderer>');
-    await landing.openMoreEntryIfPresent("Fakeish");
-    expect(logged("Reduced side menu")).toBe(false);
+    expect(await landing.isNewSideMenuLayout()).toBe(false);
+    expect(await landing.readExpandedSideMenu()).toBe("Home Shorts Subs You");
 });
 
 test("P5 the item loop, end to end: an empty settings read plus a failing click are repeated and the test passes", async ({ page }) => {
@@ -718,6 +719,90 @@ test("H6 data check: every language has its placeholders once, no empty group, n
 
     expect(sideMenuRows.length).toBe(53);
     expect(problems).toEqual([]);
+});
+
+
+/** The allowed texts of the NEW layout of a language (the second side menu YouTube serves, with a "More" group). */
+function newLayoutVersions(language: string) {
+    const row = sideMenuRows.find((candidate: { [column: string]: string }) => candidate["Language"] === language);
+    const base = row["Expected Text New Layout"];
+    return allowedVersions(base, alternativesUsedBy(base, row["Alternatives"] ?? {})).map(version => version.text);
+}
+const isNewLayoutAllowed = (language: string, pageText: string) => newLayoutVersions(language).includes(removeOptionalEntries(pageText));
+
+test("H7 new layout data: every language has its own text with {premium} once, no {slot}, no duplicate versions, different from the usual text", async () => {
+    const problems: string[] = [];
+
+    for (const row of sideMenuRows) {
+        const language = row["Language"];
+        const base = row["Expected Text New Layout"];
+        if (typeof base !== "string" || base.trim() === "") {
+            problems.push(language + ': "Expected Text New Layout" is missing or empty');
+            continue;
+        }
+        const alternatives = (row["Alternatives"] ?? {}) as { [placeholder: string]: string[] };
+        if (base.includes("{slot}")) problems.push(language + ": the new text must not use {slot} (the Live entry is worded in the text itself)");
+        if (base.split("{premium}").length - 1 !== 1) problems.push(language + ": {premium} must appear once in the new text");
+        for (const placeholder of base.match(/\{\w+\}/g) ?? []) {
+            const name = placeholder.slice(1, -1);
+            if (!alternatives[name]) problems.push(language + ": " + placeholder + " has no alternatives");
+            if (base.split(placeholder).length - 1 !== 1) problems.push(language + ": " + placeholder + " appears more than once");
+        }
+        const texts = newLayoutVersions(language);
+        if (new Set(texts).size !== texts.length) problems.push(language + ": two new-layout versions give the same text");
+        if (texts.some(text => text.includes("{") || text.includes("}"))) problems.push(language + ": a placeholder was not filled");
+        const usual = allowedTexts(language);
+        if (texts.some(text => usual.includes(text))) problems.push(language + ": the new text equals a usual text (the two layouts must differ)");
+    }
+
+    expect(sideMenuRows.length).toBe(53);
+    expect(problems).toEqual([]);
+});
+
+test("H8 new layout compare: its own text is accepted, the usual text and every kind of wrong text are rejected", async () => {
+    // CI run #148 (US): the page text after "More" was opened, without the More row itself, with the optional YouTube Music / TV / Labs entries
+    const seen = "Home Shorts Subscriptions YouTube Premium YouTube TV YouTube Music YouTube Kids YouTube Labs Movies & TV Music Live Gaming Podcasts Playables Memberships";
+    expect(isNewLayoutAllowed("English (US)", seen), "the text seen on CI").toBe(true);
+    expect(isNewLayoutAllowed("English (US)", seen.replace(" YouTube TV", "").replace(" YouTube Labs", "")), "optional entries missing").toBe(true);
+    expect(isNewLayoutAllowed("English (US)", seen.replace("YouTube Premium", "Try Premium for $0")), "the listed Premium promo").toBe(true);
+
+    const mustBeRejected: [string, string, string][] = [
+        ["a changed first word",                "English (US)", seen.replace("Home", "Start")],
+        ["an extra entry at the end",           "English (US)", seen + " Extra"],
+        ["a missing last entry",                "English (US)", seen.replace(" Memberships", "")],
+        ["a missing middle entry",              "English (US)", seen.replace(" Gaming", "")],
+        ["a Premium promo that is not listed",  "English (US)", seen.replace("YouTube Premium", "Try Premium for $1")],
+        ["the More row read as an entry",       "English (US)", seen.replace("Subscriptions", "Subscriptions More")],
+        ["a folded group (only 3 entries)",     "English (US)", "Home Shorts Subscriptions"],
+        ["another language's new text",         "English (US)", newLayoutVersions("Deutsch")[0]],
+        ["the usual text of the same language", "English (US)", allowedTexts("English (US)")[0]],
+    ];
+    for (const [why, language, pageText] of mustBeRejected) {
+        expect(isNewLayoutAllowed(language, pageText), "should be rejected: " + why).toBe(false);
+    }
+
+    // the usual column rejects the new text, for every language (each text accepts only its own menu)
+    for (const row of sideMenuRows) {
+        const language = row["Language"];
+        expect(isAllowed(language, newLayoutVersions(language)[0]), language + ": the usual column must reject the new text").toBe(false);
+        expect(isNewLayoutAllowed(language, allowedTexts(language)[0]), language + ": the new column must reject the usual text").toBe(false);
+    }
+});
+
+test("H9 new layout alternatives: only the placeholders of the chosen text are used, so a text without {slot} is not multiplied", async () => {
+    expect(alternativesUsedBy("Home {premium} Kids", { slot: ["Live", "Hype", ""], premium: ["YouTube Premium", "Try Premium"] })).toEqual({ premium: ["YouTube Premium", "Try Premium"] });
+    expect(alternativesUsedBy("Home Kids", { slot: ["Live"] })).toEqual({});
+
+    // without the filter allowedVersions would give the same text 3 times
+    expect(allowedVersions("Home {premium} Kids", { slot: ["Live", "Hype", ""], premium: ["YouTube Premium", "Try Premium"] }).length).toBe(6);
+    expect(allowedVersions("Home {premium} Kids", alternativesUsedBy("Home {premium} Kids", { slot: ["Live", "Hype", ""], premium: ["YouTube Premium", "Try Premium"] })).length).toBe(2);
+
+    // the same two Home wordings as the usual row (run #121); a third one fails
+    const az = (home: string) => home + " Shorts Abunəliklər YouTube Premium YouTube Kids Film və TV Musiqi Canlı Oyunlar Oynanıla bilənlər Üzvlüklər";
+    expect(newLayoutVersions("Azərbaycan").length, "2 Home wordings x 2 Premium wordings").toBe(4);
+    expect(isNewLayoutAllowed("Azərbaycan", az("Ev")), "old Home wording").toBe(true);
+    expect(isNewLayoutAllowed("Azərbaycan", az("Əsas səhifə")), "new Home wording (seen on CI run #148)").toBe(true);
+    expect(isNewLayoutAllowed("Azərbaycan", az("Ana səhifə")), "a third Home wording must fail").toBe(false);
 });
 
 

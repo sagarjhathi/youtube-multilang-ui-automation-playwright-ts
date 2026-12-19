@@ -26,6 +26,7 @@ class YtLandingPage {
     private expandedSideMenuEntries: Locator;
     private sideMenuMoreRow: Locator;           // the "More" row of the reduced side menu (CI runs #142, #147, a local run on 2026-12-18); it opens a collapsible section
     private sideMenuMoreItems: Locator;         // the entries inside that section
+    private newLayoutSideMenuEntries: Locator;  // every visible entry of the new menu except the More row
     private collapsedSideMenuEntries: Locator;
 
     // settings menu (the popup of the Settings button)
@@ -54,6 +55,7 @@ class YtLandingPage {
         // Structure read from a Playwright trace of a local run (2026-12-18): ytd-guide-collapsible-section-entry-renderer > #header > #header-entry (the More row), and #section-items-wrapper > #section-items (the hidden entries)
         this.sideMenuMoreRow = page.locator("//ytd-guide-collapsible-section-entry-renderer//*[@id='header-entry']").first();
         this.sideMenuMoreItems = page.locator("//ytd-guide-collapsible-section-entry-renderer//*[@id='section-items']//ytd-guide-entry-renderer");
+        this.newLayoutSideMenuEntries = page.locator("//ytd-guide-entry-renderer[not(@id='header-entry')]").filter({ visible: true });
         this.collapsedSideMenuEntries = page.locator("//ytd-mini-guide-renderer[@class='style-scope ytd-app']//ytd-mini-guide-entry-renderer");
 
         this.settingsMenu = page.locator("//ytd-multi-page-menu-renderer");
@@ -147,23 +149,27 @@ class YtLandingPage {
     }
 
     /**
-     * The reduced side menu (CI runs #142 and #147, a local run on 2026-12-18) lists only a few entries and a "More" row; the other entries
-     * sit in a collapsible section until that row is clicked. Opens it once when it is there and still closed, does nothing on the normal
-     * full menu (which has no collapsible section). The text of the opened list is NOT what the expected data holds (it has YouTube Premium,
-     * Music, Kids, Labs, ... and no You/History), so the compare still fails; the logged text is the material for a second expected layout.
+     * YouTube serves one of two expanded side menus per browser session (CI runs #142, #147, #148, a local run on 2026-12-18, and the Java
+     * twin): the usual one (Home ... Report history) and a new one with only Home, Shorts, Subscriptions and a "More" row that folds the rest
+     * (YouTube Premium, Music, Kids, ..., no You/History). True when the More row is there. It stays true after More is opened, because the
+     * row keeps its text, so this can be asked again at any time. Call it with the side menu expanded.
      */
-    public async openMoreEntryIfPresent(language: string): Promise<void> {
-        if (!(await this.sideMenuMoreRow.isVisible())) {
-            return;
-        }
+    public async isNewSideMenuLayout(): Promise<boolean> {
+        return await this.sideMenuMoreRow.isVisible();
+    }
+
+    /**
+     * Text of the new expanded side menu: opens the More group when it is still folded, then reads every entry except the More row itself
+     * (it is only the handle; its text is "More" in every state). The group is clicked at most once here, because a second click folds it again.
+     * Reads with readUntilStable like the other menus, so a list that is still filling up is read again.
+     */
+    public async readNewLayoutSideMenu(): Promise<string> {
         if (!(await this.sideMenuMoreItems.first().isVisible())) {
-            console.log("The side menu shows a More row (reduced menu), opening it");
+            console.log("The side menu shows a More row (new layout), opening it");
             await this.sideMenuMoreRow.click();
             await this.sideMenuMoreItems.first().waitFor({ state: "visible", timeout: 5000 }).catch(() => console.log("The More entries did not show up after the click"));
         }
-        const entries = await this.page.locator("//ytd-guide-entry-renderer").filter({ visible: true }).all();
-        const texts = await Promise.all(entries.map(async entry => (await entry.innerText()).trim().replace(/\s+/g, " ")));
-        console.log("Reduced side menu | " + language + " | " + texts.length + " entries | " + texts.join(" | "));
+        return await this.readSideMenuText(this.newLayoutSideMenuEntries);
     }
 
     /**
