@@ -125,7 +125,14 @@ test("verifyingSideMenuLanguage_Expanded", async ({ page }) => {
             await landingPage.pickLanguage(language);
             await landingPage.expandSideMenuIfCollapsed();
 
-            const sideMenuText = await landingPage.readExpandedSideMenu();
+            // In the new layout the usual read returns only Home, Shorts and Subscriptions: 3 short words that the detector misreads for
+            // Dansk, Nederlands and Български (CI runs #145 and #152). So the new layout is read in full, like in the text test (B-29).
+            const newLayout = await landingPage.isNewSideMenuLayout();
+            console.log("Side menu layout | " + language + " | " + (newLayout ? "new" : "usual"));
+            if (newLayout) {
+                guard.countForSummary("new layout");
+            }
+            const sideMenuText = newLayout ? await landingPage.readNewLayoutSideMenu() : await landingPage.readExpandedSideMenu();
 
             checkDetectedLanguage(language, sideMenuText, canary(languages[i]["Expected Language"], i, 1), "side menu", languages[i]["Detection Skipped"]);
             if (languages[i]["Detection Skipped"]) {

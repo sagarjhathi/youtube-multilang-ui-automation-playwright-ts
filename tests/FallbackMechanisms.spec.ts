@@ -1006,6 +1006,29 @@ test("D8 icon-only collapsed words: the detector agrees with languages.json for 
     stopCollecting();
 });
 
+test("D9 new expanded layout: the detector agrees with languages.json on the FULL text (with and without Charts) for every language except the 2 skipped ones", async () => {
+    const languages = readJson("languages.json");
+    const disagree: string[] = [];
+
+    startCollecting();
+    for (const row of languages) {
+        const data = sideMenuRows.find((candidate: { [column: string]: string }) => candidate["Language"] === row["Language"]);
+        const alternatives = data["Alternatives"] as { [placeholder: string]: string[] };
+        const filled = data["Expected Text New Layout"].replace("{premium}", alternatives["premium"][0]).replace("{home}", (alternatives["home"] ?? [""])[0]);
+        for (const charts of ["", alternatives["charts"][1]]) {
+            const text = filled.replace("{charts}", charts).replace(/\s+/g, " ").trim();
+            const before = pendingCount();
+            checkDetectedLanguage(row["Language"], text, row["Expected Language"], "side menu", false);       // false: nothing skipped, to see the raw result
+            if (pendingCount() > before) disagree.push(row["Language"] + (charts === "" ? "" : " (with Charts)"));
+            discardPendingChecks();
+        }
+    }
+    stopCollecting();
+    // The same two as for the icon-only words: the detector cannot do Afrikaans and Bahasa Indonesia (skipped in languages.json). The 3-entry text of
+    // the old read is NOT used any more in the new layout (B-29); the full text has no other miss.
+    expect([...new Set(disagree.map(name => name.replace(" (with Charts)", "")))].sort()).toEqual(["Afrikaans", "Bahasa Indonesia"]);
+});
+
 test("D3 a name that has no row, or two rows, stops with an error that names the file", async () => {
     expect(() => readJsonByName("languages.json", "Language").get("Klingon")).toThrow("No row for Klingon in languages.json");
     // "Expected Language" is not a name column (several languages share a value), so indexing by it finds a duplicate
