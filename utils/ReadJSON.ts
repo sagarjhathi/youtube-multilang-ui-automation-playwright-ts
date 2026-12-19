@@ -2,7 +2,8 @@ import * as fs from 'fs';
 
 // One row of each data file. The column names are the ones in the JSON, so a misspelt column in a test is a compile error.
 export type LanguageRow = { "Language": string; "Expected Language": string; "Expected Attribute": string; "Detection Skipped": boolean };
-export type SideMenuRow = { "Language": string; "Expected Text": string; "Alternatives"?: { [placeholder: string]: string[] } };
+// "Expected Text New Layout" is only in the expanded file (the second side menu YouTube shows, with a "More" group); the collapsed file has no such column.
+export type SideMenuRow = { "Language": string; "Expected Text": string; "Expected Text New Layout"?: string; "Alternatives"?: { [placeholder: string]: string[] } };
 export type SearchFilterRow = { "Language": string; "Expected Text": string };
 export type CountryRow = { "Country Name": string; "Country Code": string };
 

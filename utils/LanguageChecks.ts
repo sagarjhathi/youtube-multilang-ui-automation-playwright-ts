@@ -66,6 +66,21 @@ export function allowedVersions(base: string, alternatives: { [placeholder: stri
     return versions.map(version => ({ text: cleanOptionalEntries ? removeOptionalEntries(version.text) : normalizeForCompare(version.text), description: version.description.trim() }));
 }
 
+/**
+ * The part of a row's "Alternatives" that a base text really uses. The two expanded texts of a row (usual and new layout) share one
+ * "Alternatives" object, but the new text has no {slot}: allowedVersions would still multiply it by the slot options and give the same
+ * text three times. Only the placeholders that stand in the base text are kept, in their original order.
+ */
+export function alternativesUsedBy(base: string, alternatives: { [placeholder: string]: string[] }) {
+    const used: { [placeholder: string]: string[] } = {};
+    for (const placeholder of Object.keys(alternatives)) {
+        if (base.includes("{" + placeholder + "}")) {
+            used[placeholder] = alternatives[placeholder];
+        }
+    }
+    return used;
+}
+
 /** Removes the words YouTube leaves untranslated, so they do not confuse the language detector. English pages keep them. */
 function removeEnglishWordsForNonEnglish(text: string, language: string) {
     if (language.trim().toLowerCase().startsWith("english")) {

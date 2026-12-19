@@ -2,6 +2,7 @@
   {
     "Language": "Afrikaans",
     "Expected Text": "Tuis Kortvideo's Intekeninge Myne Geskiedenis Musiek Flieks en TV {slot} {premium} YouTube Kids Aangeegeskiedenis",
+    "Expected Text New Layout": "Tuis Kortvideo's Intekeninge {premium} YouTube Music YouTube Kids YouTube Labs Flieks en TV Musiek Regstreeks Speletjies Podsendings Speelitems Lidmaatskappe",
     "Alternatives": {
       "slot": [
         "Regstreeks",
@@ -17,6 +18,7 @@
   {
     "Language": "Azərbaycan",
     "Expected Text": "{home} Shorts Abunəliklər Siz Tarixçə Musiqi Film və TV {slot} {premium} YouTube Kids Xəbər tarixçəsi",
+    "Expected Text New Layout": "{home} Shorts Abunəliklər {premium} YouTube Music YouTube Kids YouTube Labs Film və TV Musiqi Canlı Oyunlar Oynanıla bilənlər Üzvlüklər",
     "Alternatives": {
       "home": [
         "Ev",
@@ -36,6 +38,7 @@
   {
     "Language": "Bahasa Indonesia",
     "Expected Text": "Beranda Shorts Subscription Anda Histori Musik Film & TV {slot} {premium} YouTube Kids Histori laporan",
+    "Expected Text New Layout": "Beranda Shorts Subscription {premium} YouTube Music YouTube Kids YouTube Labs Film & TV Musik Live Game Dapat dimainkan Langganan",
     "Alternatives": {
       "slot": [
         "Live",
@@ -51,6 +54,7 @@
   {
     "Language": "Bosanski",
     "Expected Text": "Početna stranica Shorts Pretplate Vi Historija Muzika Filmovi i TV {slot} {premium} YouTube Kids Historija prijava",
+    "Expected Text New Layout": "Početna stranica Shorts Pretplate {premium} YouTube Music YouTube Kids YouTube Labs Filmovi i TV Muzika Uživo Igre Kutak za igranje Članstva",
     "Alternatives": {
       "slot": [
         "Uživo",
@@ -66,6 +70,7 @@
   {
     "Language": "Català",
     "Expected Text": "Inici Shorts Subscripcions Tu Historial Música Pel·lícules i televisió {slot} {premium} YouTube Kids Historial d'informes",
+    "Expected Text New Layout": "Inici Shorts Subscripcions {premium} YouTube Music YouTube Kids YouTube Labs Pel·lícules i televisió Música En directe Videojocs Pòdcasts Jugables Subscripcions",
     "Alternatives": {
       "slot": [
         "En directe",
@@ -81,6 +86,7 @@
   {
     "Language": "Dansk",
     "Expected Text": "Start Shorts Abonnementer Dig Historik Musik Film og tv {slot} {premium} YouTube Kids Rapporteringshistorik",
+    "Expected Text New Layout": "Start Shorts Abonnementer {premium} YouTube Music YouTube Kids YouTube Labs Film og tv Musik Live Gaming Podcasts Spillehjørnet Medlemskaber",
     "Alternatives": {
       "slot": [
         "Live",
@@ -96,6 +102,7 @@
   {
     "Language": "Deutsch",
     "Expected Text": "Startseite Shorts Abos Mein YouTube Verlauf Musik {movies} {slot} {premium} YouTube Kids Meldeverlauf",
+    "Expected Text New Layout": "Startseite Shorts Abos {premium} YouTube Music YouTube Kids YouTube Labs Filme & Serien Musik Live Gaming Podcasts Playables Mitgliedschaften",
     "Alternatives": {
       "movies": [
         "Filme & Shows",
@@ -115,6 +122,7 @@
   {
     "Language": "Eesti",
     "Expected Text": "Avaleht Shorts Tellimused Teie Ajalugu Muusika Filmid ja telesarjad {slot} {premium} YouTube Kids Teavituste ajalugu",
+    "Expected Text New Layout": "Avaleht Shorts Tellimused {premium} YouTube Music YouTube Kids YouTube Labs Filmid ja telesarjad Muusika Otse Mängud Mängitavad Liikmesused",
     "Alternatives": {
       "slot": [
         "Otse",
@@ -130,6 +138,7 @@
   {
     "Language": "English (India)",
     "Expected Text": "Home Shorts Subscriptions You History Music Movies & TV {slot} {premium} YouTube Kids Report history",
+    "Expected Text New Layout": "Home Shorts Subscriptions {premium} YouTube Music YouTube Kids YouTube Labs Movies & TV Music Live Gaming Podcasts Playables Memberships",
     "Alternatives": {
       "slot": [
         "Live",
@@ -145,6 +154,7 @@
   {
     "Language": "English (UK)",
     "Expected Text": "Home Shorts Subscriptions You History Music Movies & TV {slot} {premium} YouTube Kids Report history",
+    "Expected Text New Layout": "Home Shorts Subscriptions {premium} YouTube Music YouTube Kids YouTube Labs Movies & TV Music Live Gaming Podcasts Playables Memberships",
     "Alternatives": {
       "slot": [
         "Live",
@@ -160,6 +170,7 @@
   {
     "Language": "English (US)",
     "Expected Text": "Home Shorts Subscriptions You History Music Movies & TV {slot} {premium} YouTube Kids Report history",
+    "Expected Text New Layout": "Home Shorts Subscriptions {premium} YouTube Music YouTube Kids YouTube Labs Movies & TV Music Live Gaming Podcasts Playables Memberships",
     "Alternatives": {
       "slot": [
         "Live",
@@ -175,6 +186,7 @@
   {
     "Language": "Español (España)",
     "Expected Text": "Inicio Shorts Suscripciones Tú Historial Música Películas y series {slot} {premium} YouTube Kids Historial de denuncias",
+    "Expected Text New Layout": "Inicio Shorts Suscripciones {premium} YouTube Music YouTube Kids YouTube Labs Películas y series Música En directo Videojuegos Pódcasts Jugables Miembros del canal",
     "Alternatives": {
       "slot": [
         "En directo",
@@ -190,6 +202,7 @@
   {
     "Language": "Español (Latinoamérica)",
     "Expected Text": "Principal Shorts Suscripciones Tú Historial Música Películas y TV {slot} {premium} YouTube Kids Historial de denuncias",
+    "Expected Text New Layout": "Principal Shorts Suscripciones {premium} YouTube Music YouTube Kids YouTube Labs Películas y TV Música En vivo Videojuegos Podcasts Sala de juegos Membresías",
     "Alternatives": {
       "slot": [
         "En vivo",
@@ -205,6 +218,7 @@
   {
     "Language": "Español (US)",
     "Expected Text": "Principal Shorts Suscripciones Tú Historial Música Películas y TV {slot} {premium} YouTube Kids Historial de denuncias",
+    "Expected Text New Layout": "Principal Shorts Suscripciones {premium} YouTube Music YouTube Kids YouTube Labs Películas y TV Música En vivo Videojuegos Podcasts Sala de juegos Membresías",
     "Alternatives": {
       "slot": [
         "En vivo",
@@ -220,6 +234,7 @@
   {
     "Language": "Euskara",
     "Expected Text": "Orri nagusia Shorts Harpidetzak Zu Historia Musika Filmak eta saioak {slot} {premium} YouTube Kids Salaketa-historia",
+    "Expected Text New Layout": "Orri nagusia Shorts Harpidetzak {premium} YouTube Music YouTube Kids YouTube Labs Filmak eta saioak Musika Zuzenean Bideojokoak Podcastak Joko-gela Kidetzak",
     "Alternatives": {
       "slot": [
         "Zuzenean",
@@ -235,6 +250,7 @@
   {
     "Language": "Français",
     "Expected Text": "Accueil Shorts Abonnements Vous Historique Musique Films et séries TV {slot} {premium} YouTube Kids Signalements",
+    "Expected Text New Layout": "Accueil Shorts Abonnements {premium} YouTube Music YouTube Kids YouTube Labs Films et séries TV Musique Direct Jeux vidéo Podcasts Jeux intégrés Souscriptions",
     "Alternatives": {
       "slot": [
         "Direct",
@@ -250,6 +266,7 @@
   {
     "Language": "Français (Canada)",
     "Expected Text": "Accueil Shorts Abonnements Vous Historique Musique Films et émissions de télévision {slot} {premium} YouTube Kids Historique des rapports",
+    "Expected Text New Layout": "Accueil Shorts Abonnements {premium} YouTube Music YouTube Kids YouTube Labs Films et émissions de télévision Musique Jeux vidéo Balados Jeux intégrés Souscriptions",
     "Alternatives": {
       "slot": [
         "Jeux vidéo",
@@ -265,6 +282,7 @@
   {
     "Language": "Hrvatski",
     "Expected Text": "Početna Shorts Pretplate Moje Povijest Glazba Filmovi i televizija {slot} {premium} YouTube Kids Povijest prijava",
+    "Expected Text New Layout": "Početna Shorts Pretplate {premium} YouTube Music YouTube Kids YouTube Labs Filmovi i televizija Glazba Uživo Videoigre Playables Članstva",
     "Alternatives": {
       "slot": [
         "Uživo",
@@ -280,6 +298,7 @@
   {
     "Language": "Íslenska",
     "Expected Text": "Heim Shorts Áskriftir Þú Ferill Tónlist Kvikmyndir og sjónvarpsefni {slot} {premium} YouTube Kids Tilkynningaferill",
+    "Expected Text New Layout": "Heim Shorts Áskriftir {premium} YouTube Music YouTube Kids YouTube Labs Kvikmyndir og sjónvarpsefni Tónlist Í beinni Leikir Spilasalur Aðildir",
     "Alternatives": {
       "slot": [
         "Í beinni",
@@ -295,6 +314,7 @@
   {
     "Language": "Italiano",
     "Expected Text": "Home Shorts Iscrizioni Tu Cronologia Musica Film e TV {slot} {premium} YouTube Kids Segnalazioni",
+    "Expected Text New Layout": "Home Shorts Iscrizioni {premium} YouTube Music YouTube Kids YouTube Labs Film e TV Musica Live Giochi Podcast Sala giochi Abbonamenti",
     "Alternatives": {
       "slot": [
         "Live",
@@ -310,6 +330,7 @@
   {
     "Language": "Latviešu valoda",
     "Expected Text": "Sākums Shorts Abonementi Jūs Vēsture Mūzika Filmas un TV pārraides {slot} {premium} YouTube Kids Ziņošanas vēsture",
+    "Expected Text New Layout": "Sākums Shorts Abonementi {premium} YouTube Music YouTube Kids YouTube Labs Filmas un TV pārraides Mūzika Tiešraide Spēles Spēļu istaba Dalības kanālā",
     "Alternatives": {
       "slot": [
         "Tiešraide",
@@ -325,6 +346,7 @@
   {
     "Language": "Lietuvių",
     "Expected Text": "Pagrindinis Shorts Prenumeratos Jūs Istorija Muzika Filmai ir TV {slot} {premium} YouTube Kids Pranešimų istorija",
+    "Expected Text New Layout": "Pagrindinis Shorts Prenumeratos {premium} YouTube Music YouTube Kids YouTube Labs Filmai ir TV Muzika Tiesiogiai Žaidimai Žaidimų kambarys Narystės",
     "Alternatives": {
       "slot": [
         "Tiesiogiai",
@@ -340,6 +362,7 @@
   {
     "Language": "Magyar",
     "Expected Text": "Kezdőlap Shorts Feliratkozások Te Előzmények Zene Film és tévé {slot} {premium} YouTube Kids Bejelentési előzmények",
+    "Expected Text New Layout": "Kezdőlap Shorts Feliratkozások {premium} YouTube Music YouTube Kids YouTube Labs Film és tévé Zene Élő Játék Podcastok Játékszoba Tagságok",
     "Alternatives": {
       "slot": [
         "Élő",
@@ -355,6 +378,7 @@
   {
     "Language": "Nederlands",
     "Expected Text": "Home Shorts Abonnementen Jij Geschiedenis Muziek Films en tv {slot} {premium} YouTube Kids Rapportagegeschiedenis",
+    "Expected Text New Layout": "Home Shorts Abonnementen {premium} YouTube Music YouTube Kids YouTube Labs Films en tv Muziek Live Games Podcasts Playables Lidmaatschappen",
     "Alternatives": {
       "slot": [
         "Live",
@@ -370,6 +394,7 @@
   {
     "Language": "Polski",
     "Expected Text": "Główna Shorts Subskrypcje Ty Historia Muzyka Filmy i TV {slot} {premium} YouTube Kids Historia zgłoszeń",
+    "Expected Text New Layout": "Główna Shorts Subskrypcje {premium} YouTube Music YouTube Kids YouTube Labs Filmy i TV Muzyka Na żywo Gry Podcasty Pokój gier Wspieranie kanału",
     "Alternatives": {
       "slot": [
         "Na żywo",
@@ -385,6 +410,7 @@
   {
     "Language": "Português",
     "Expected Text": "Início Shorts Subscrições Eu Histórico Música Filmes e TV {slot} {premium} YouTube Kids Histórico de denúncias",
+    "Expected Text New Layout": "Início Shorts Subscrições {premium} YouTube Music YouTube Kids YouTube Labs Filmes e TV Música Em direto Videojogos Podcasts Sala de jogos Apoios",
     "Alternatives": {
       "slot": [
         "Em direto",
@@ -400,6 +426,7 @@
   {
     "Language": "Português (Brasil)",
     "Expected Text": "Início Shorts Inscrições Você Histórico Música Filmes e TV {slot} {premium} YouTube Kids Histórico de denúncias",
+    "Expected Text New Layout": "Início Shorts Inscrições {premium} YouTube Music YouTube Kids YouTube Labs Filmes e TV Música Ao vivo Jogos Podcasts Joguinhos Assinaturas",
     "Alternatives": {
       "slot": [
         "Ao vivo",
@@ -415,6 +442,7 @@
   {
     "Language": "Shqip",
     "Expected Text": "Faqja e parë Shorts Abonimet Ti Historiku Muzikë Filmat dhe televizioni {slot} {premium} YouTube Kids Historiku i raportimeve",
+    "Expected Text New Layout": "Faqja e parë Shorts Abonimet {premium} YouTube Music YouTube Kids YouTube Labs Filmat dhe televizioni Muzikë Drejtpërdrejt Këndi i lojërave Të luajtshme Anëtarësime",
     "Alternatives": {
       "slot": [
         "Drejtpërdrejt",
@@ -430,6 +458,7 @@
   {
     "Language": "Slovenščina",
     "Expected Text": "Domača stran Kratki videoposnetki Naročnine Vi Zgodovina Glasba Filmi in TV {slot} {premium} YouTube Kids Zgodovina poročil",
+    "Expected Text New Layout": "Domača stran Kratki videoposnetki Naročnine {premium} YouTube Music YouTube Kids YouTube Labs Filmi in TV Glasba V živo Igre Igralnica Naročnine",
     "Alternatives": {
       "slot": [
         "V živo",
@@ -445,6 +474,7 @@
   {
     "Language": "Suomi",
     "Expected Text": "Koti Shorts Tilaukset Sinä Historia Musiikki Elokuvat ja TV {slot} {premium} YouTube Kids Ilmoitushistoria",
+    "Expected Text New Layout": "Koti Shorts Tilaukset {premium} YouTube Music YouTube Kids YouTube Labs Elokuvat ja TV Musiikki Livetapahtumat Pelaaminen Podcastit Pelattavat Jäsenyydet",
     "Alternatives": {
       "slot": [
         "Livetapahtumat",
@@ -460,6 +490,7 @@
   {
     "Language": "Svenska",
     "Expected Text": "Hem Shorts Prenumerationer {you} Historik Musik Filmer och tv {slot} {premium} YouTube Kids Rapporthistorik",
+    "Expected Text New Layout": "Hem Shorts Prenumerationer {premium} YouTube Music YouTube Kids YouTube Labs Filmer och tv Musik Live Gaming Poddar Playables Medlemskap",
     "Alternatives": {
       "you": [
         "Ditt YouTube",
@@ -479,6 +510,7 @@
   {
     "Language": "Tiếng Việt",
     "Expected Text": "Trang chủ Shorts Kênh đăng ký Bạn Video đã xem Âm nhạc Phim và truyền hình {slot} {premium} YouTube Kids Nhật ký báo cáo",
+    "Expected Text New Layout": "Trang chủ Shorts Kênh đăng ký {premium} YouTube Music YouTube Kids YouTube Labs Phim và truyền hình Âm nhạc Trực tiếp Trò chơi Chơi game Hội viên",
     "Alternatives": {
       "slot": [
         "Trực tiếp",
@@ -494,6 +526,7 @@
   {
     "Language": "Türkçe",
     "Expected Text": "Ana Sayfa Shorts Abonelikler Siz Geçmiş Müzik Filmler ve TV {slot} {premium} YouTube Kids Içerik bildirme geçmişi",
+    "Expected Text New Layout": "Ana Sayfa Shorts Abonelikler {premium} YouTube Music YouTube Kids YouTube Labs Filmler ve TV Müzik Canlı Oyun Hazır Oyunlar Üyelikler",
     "Alternatives": {
       "slot": [
         "Canlı",
@@ -509,6 +542,7 @@
   {
     "Language": "Беларуская",
     "Expected Text": "Галоўная старонка Shorts Падпіскі Вы Гісторыя Музыка Фільмы і тэлеперадачы {slot} {premium} YouTube Kids Гісторыя скаргаў",
+    "Expected Text New Layout": "Галоўная старонка Shorts Падпіскі {premium} YouTube Music YouTube Kids YouTube Labs Фільмы і тэлеперадачы Музыка У жывым эфіры Гульні Гульнявая зала Спонсарскія падпіскі",
     "Alternatives": {
       "slot": [
         "У жывым эфіры",
@@ -524,6 +558,7 @@
   {
     "Language": "Български",
     "Expected Text": "Начало Shorts Абонаменти Вие История Музика Филми и телевизионни предавания {slot} {premium} YouTube Kids Подадени сигнали",
+    "Expected Text New Layout": "Начало Shorts Абонаменти {premium} YouTube Music YouTube Kids YouTube Labs Филми и телевизионни предавания Музика На живо Игри Вградени игри Членства",
     "Alternatives": {
       "slot": [
         "На живо",
@@ -539,6 +574,7 @@
   {
     "Language": "Русский",
     "Expected Text": "Главная Shorts Подписки Вы История Музыка Фильмы и сериалы {slot} {premium} YouTube Детям Жалобы",
+    "Expected Text New Layout": "Главная Shorts Подписки {premium} YouTube Music YouTube Детям YouTube Labs Фильмы и сериалы Музыка Трансляции Видеоигры Игротека Спонсорство",
     "Alternatives": {
       "slot": [
         "Трансляции",
@@ -554,6 +590,7 @@
   {
     "Language": "Українська",
     "Expected Text": "Головна YouTube Shorts Підписки Ви Історія Музика Фільми й серіали {slot} {premium} YouTube Kids Історія скарг",
+    "Expected Text New Layout": "Головна YouTube Shorts Підписки {premium} YouTube Music YouTube Kids YouTube Labs Фільми й серіали Музика Прямі трансляції Ігри Ігрова кімната Спонсорство",
     "Alternatives": {
       "slot": [
         "Прямі трансляції",
@@ -569,6 +606,7 @@
   {
     "Language": "Ελληνικά",
     "Expected Text": "Αρχικη Shorts Εγγραφες Εσεις Ιστορικο Μουσικη Ταινιες και τηλεοπτικες εκπομπες {slot} {premium} YouTube Kids Ιστορικο αναφορων",
+    "Expected Text New Layout": "Αρχική Shorts Εγγραφές {premium} YouTube Music YouTube Kids YouTube Labs Ταινίες και τηλεοπτικές εκπομπές Μουσική Live Gaming Podcast Playables Συνδρομές",
     "Alternatives": {
       "slot": [
         "Live",
@@ -584,6 +622,7 @@
   {
     "Language": "Հայերեն",
     "Expected Text": "Սկիզբ Shorts Հետևում եմ Դուք Պատմություն Երաժշտություն Ֆիլմեր և սերիալներ {slot} {premium} YouTube Kids Բողոքների պատմություն",
+    "Expected Text New Layout": "Սկիզբ Shorts Հետևում եմ {premium} YouTube Music YouTube Kids YouTube Labs Ֆիլմեր և սերիալներ Երաժշտություն Ուղիղ հեռարձակում Խաղեր Խաղասենյակ Անդամակցություններ",
     "Alternatives": {
       "slot": [
         "Ուղիղ հեռարձակում",
@@ -599,6 +638,7 @@
   {
     "Language": "עברית",
     "Expected Text": "דף הבית Shorts מינויים הדף שלי היסטוריה מוזיקה סרטים ותוכניות טלוויזיה {slot} {premium} YouTube Kids היסטוריית הדיווחים",
+    "Expected Text New Layout": "דף הבית Shorts מינויים {premium} YouTube Music YouTube Kids YouTube Labs סרטים ותוכניות טלוויזיה מוזיקה בשידור חי משחקים פודקאסטים המשחקייה מועדון החברים",
     "Alternatives": {
       "slot": [
         "בשידור חי",
@@ -614,6 +654,7 @@
   {
     "Language": "العربية",
     "Expected Text": "الصفحة الرئيسية Shorts الاشتراكات أنت السجلّ موسيقى أفلام وبرامج تلفزيونية {slot} {premium} YouTube Kids سجلّ الإبلاغ عن المحتوى",
+    "Expected Text New Layout": "الصفحة الرئيسية Shorts الاشتراكات {premium} YouTube Music YouTube Kids YouTube Labs أفلام وبرامج تلفزيونية موسيقى بث مباشر ألعاب فيديو بودكاست هيّا نلعب العضويات",
     "Alternatives": {
       "slot": [
         "بث مباشر",
@@ -629,6 +670,7 @@
   {
     "Language": "فارسی",
     "Expected Text": "صفحه اصلی کوتهویدیوها اشتراکها شما سابقه موسیقی فیلم و تلویزیون {slot} {premium} YouTube Kids سابقه گزارش",
+    "Expected Text New Layout": "صفحه اصلی کوته‌ویدیوها اشتراک‌ها {premium} YouTube Music YouTube Kids YouTube Labs فیلم و تلویزیون موسیقی زنده بازی پادکست‌ها بازی‌کردنی‌ها عضویت‌ها",
     "Alternatives": {
       "slot": [
         "زنده",
@@ -644,6 +686,7 @@
   {
     "Language": "हिन्दी",
     "Expected Text": "होम पेज Shorts सदस्यता आप देखे गए वीडियो संगीत फ़िल्में और टीवी शो {slot} {premium} YouTube Kids शिकायतों का डेटा",
+    "Expected Text New Layout": "होम पेज Shorts सदस्यता {premium} YouTube Music YouTube Kids YouTube Labs फ़िल्में और टीवी शो संगीत लाइव गेमिंग पॉडकास्ट Playables सदस्यताएं",
     "Alternatives": {
       "slot": [
         "लाइव",
@@ -659,6 +702,7 @@
   {
     "Language": "বাংলা",
     "Expected Text": "হোম Shorts সাবস্ক্রিপশন আপনি ইতিহাস মিউজিক সিনেমা ও টিভি {slot} {premium} YouTube Kids অভিযোগ জানানোর ইতিহাস",
+    "Expected Text New Layout": "হোম Shorts সাবস্ক্রিপশন {premium} YouTube Music YouTube Kids YouTube Labs সিনেমা ও টিভি মিউজিক লাইভ গেমিং পডকাস্ট খেলার উপযুক্ত মেম্বারশিপ",
     "Alternatives": {
       "slot": [
         "লাইভ",
@@ -674,6 +718,7 @@
   {
     "Language": "ਪੰਜਾਬੀ",
     "Expected Text": "ਹੋਮ Shorts ਸਬਸਕ੍ਰਿਪਸ਼ਨਾਂ ਤੁਸੀਂ ਇਤਿਹਾਸ ਸੰਗੀਤ ਫ਼ਿਲਮਾਂ ਅਤੇ ਟੀਵੀ {slot} {premium} YouTube Kids ਰਿਪੋਰਟ ਸੰਬੰਧੀ ਇਤਿਹਾਸ",
+    "Expected Text New Layout": "ਹੋਮ Shorts ਸਬਸਕ੍ਰਿਪਸ਼ਨਾਂ {premium} YouTube Music YouTube Kids YouTube Labs ਫ਼ਿਲਮਾਂ ਅਤੇ ਟੀਵੀ ਸੰਗੀਤ ਲਾਈਵ ਗੇਮਿੰਗ ਪੌਡਕਾਸਟ Playables ਮੈਂਬਰਸ਼ਿਪਾਂ",
     "Alternatives": {
       "slot": [
         "ਲਾਈਵ",
@@ -689,6 +734,7 @@
   {
     "Language": "ગુજરાતી",
     "Expected Text": "હોમ Shorts સબ્સ્ક્રિપ્શન તમે ઇતિહાસ સંગીત મૂવી અને ટીવી {slot} {premium} YouTube Kids રિપોર્ટનો ઇતિહાસ",
+    "Expected Text New Layout": "હોમ Shorts સબ્સ્ક્રિપ્શન {premium} YouTube Music YouTube Kids YouTube Labs મૂવી અને ટીવી સંગીત લાઇવ ગેમિંગ પૉડકાસ્ટ રમવાયોગ્ય મેમ્બરશિપ",
     "Alternatives": {
       "slot": [
         "લાઇવ",
@@ -704,6 +750,7 @@
   {
     "Language": "தமிழ்",
     "Expected Text": "முகப்பு Shorts சந்தாக்கள் நீங்கள் இதுவரை பார்த்தவை இசை திரைப்படங்கள் & டிவி நிகழ்ச்சிகள் {slot} {premium} YouTube Kids புகார் வரலாறு",
+    "Expected Text New Layout": "முகப்பு Shorts சந்தாக்கள் {premium} YouTube Music YouTube Kids YouTube Labs திரைப்படங்கள் & டிவி நிகழ்ச்சிகள் இசை நேரலை கேமிங் பாட்காஸ்ட்டுகள் Playables மெம்பர்ஷிப்கள்",
     "Alternatives": {
       "slot": [
         "நேரலை",
@@ -719,6 +766,7 @@
   {
     "Language": "తెలుగు",
     "Expected Text": "మొదటి ట్యాబ్ Shorts సబ్స్క్రిప్షన్లు ఖాతా హిస్టరీ మ్యూజిక్ సినిమాలు & టీవీ {slot} {premium} YouTube Kids రిపోర్టుల హిస్టరీ",
+    "Expected Text New Layout": "మొదటి ట్యాబ్ Shorts సబ్‌స్క్రిప్షన్‌లు {premium} YouTube Music YouTube Kids YouTube Labs సినిమాలు & టీవీ మ్యూజిక్ లైవ్ గేమింగ్ పాడ్‌కాస్ట్‌లు Playables మెంబర్‌షిప్‌లు",
     "Alternatives": {
       "slot": [
         "లైవ్",
@@ -734,6 +782,7 @@
   {
     "Language": "中文 (简体)",
     "Expected Text": "首页 Shorts 订阅 我 历史记录 音乐 影视 {slot} {premium} YouTube Kids 举报记录",
+    "Expected Text New Layout": "首页 Shorts 订阅 {premium} YouTube Music YouTube Kids YouTube Labs 影视 音乐 直播 游戏 播客 游戏大本营 会员",
     "Alternatives": {
       "slot": [
         "直播",
@@ -749,6 +798,7 @@
   {
     "Language": "中文 (繁體)",
     "Expected Text": "首頁 Shorts 訂閱內容 個人中心 觀看記錄 音樂 電影與電視節目 {slot} {premium} YouTube Kids 檢舉記錄",
+    "Expected Text New Layout": "首頁 Shorts 訂閱內容 {premium} YouTube Music YouTube Kids YouTube Labs 電影與電視節目 音樂 直播 遊戲 Podcast 遊戲角落 會員資格",
     "Alternatives": {
       "slot": [
         "直播",
@@ -764,6 +814,7 @@
   {
     "Language": "中文 (香港)",
     "Expected Text": "主頁 Shorts 訂閱項目 個人中心 記錄 音樂 電影和電視節目 {slot} {premium} YouTube Kids 舉報記錄",
+    "Expected Text New Layout": "主頁 Shorts 訂閱項目 {premium} YouTube Music YouTube Kids YouTube Labs 電影和電視節目 音樂 直播 遊戲 Podcast Playables 頻道會員",
     "Alternatives": {
       "slot": [
         "直播",
@@ -779,6 +830,7 @@
   {
     "Language": "日本語",
     "Expected Text": "ホーム ショート 登録チャンネル マイページ 履歴 音楽 映画とテレビ番組 {slot} {premium} YouTube Kids 報告履歴",
+    "Expected Text New Layout": "ホーム ショート 登録チャンネル {premium} YouTube Music YouTube Kids YouTube Labs 映画とテレビ番組 音楽 ライブ ゲーム ゲームルーム メンバーシップ",
     "Alternatives": {
       "slot": [
         "ライブ",
@@ -794,6 +846,7 @@
   {
     "Language": "한국어",
     "Expected Text": "홈 Shorts 구독 내 페이지 기록 음악 영화 및 TV {slot} {premium} YouTube Kids 신고 기록",
+    "Expected Text New Layout": "홈 Shorts 구독 {premium} YouTube Music YouTube Kids YouTube Labs 영화 및 TV 음악 라이브 게임 팟캐스트 게임 룸 멤버십",
     "Alternatives": {
       "slot": [
         "라이브",
