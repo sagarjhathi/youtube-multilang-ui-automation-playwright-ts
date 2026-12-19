@@ -2,8 +2,8 @@ import * as fs from "fs";
 import { test, expect, Page, TestInfo } from "@playwright/test";
 import SafeActions from "../utils/SafeActions";
 import { LoopGuard } from "../utils/LoopGuard";
-import { softCheck, stopCollecting } from "../utils/SoftChecks";
-import { allowedVersions, alternativesUsedBy, removeOptionalEntries, normalizeForCompare } from "../utils/LanguageChecks";
+import { softCheck, stopCollecting, startCollecting, pendingCount, discardPendingChecks } from "../utils/SoftChecks";
+import { allowedVersions, alternativesUsedBy, removeOptionalEntries, normalizeForCompare, checkDetectedLanguage } from "../utils/LanguageChecks";
 import { readJson, readJsonByName } from "../utils/ReadJSON";
 import { languageCountToRun, locationCountToRun, locationRange } from "../utils/RunSize";
 import YtLandingPage from "../pages/YtLandingPage";
@@ -462,18 +462,32 @@ test("P4 settings text: read until it is not empty and stable; a text that stays
     expect(error.message).toContain("Read the settings menu text but it is empty");
 });
 
-test("P6 collapsed menu text: a menu whose labels are not drawn is an error, a normal one is read", async ({ page }) => {
+test("P6 collapsed menu: drawn labels are the usual variant, aria-labels the icon-only variant, neither is an error", async ({ page }) => {
     const landing = new YtLandingPage(page);
     const entry = (inner: string) => '<ytd-mini-guide-entry-renderer style="display:block;width:50px;height:20px">' + inner + '</ytd-mini-guide-entry-renderer>';
     const mini = (entries: string) => '<ytd-mini-guide-renderer class="style-scope ytd-app">' + entries + '</ytd-mini-guide-renderer>';
+    // the structure read live by the Java twin on 2026-12-19: <a id="endpoint" aria-label="Home"> inside the entry, the visible label is not drawn
+    const iconOnly = (word: string) => entry('<a id="endpoint" aria-label="' + word + '"><span style="display:none">' + word + '</span></a>');
 
+    // the usual menu: the labels are drawn
     await page.setContent(mini(entry("Home") + entry("Shorts")));
-    expect(await landing.readCollapsedSideMenu()).toBe("Home Shorts");
+    expect(await landing.readCollapsedSideMenu()).toEqual({ text: "Home Shorts", variant: "usual" });
 
-    // the variant of CI runs #145 and #146: the labels are in the page but hidden, so the visible text is empty
+    // the icon-only variant (CI runs #145 to #151): no visible text, the words are the aria-labels of the links
+    await page.setContent(mini(iconOnly("Home") + iconOnly("Shorts") + iconOnly("More")));
+    expect(await landing.readCollapsedSideMenu()).toEqual({ text: "Home Shorts More", variant: "icon-only" });
+
+    // neither visible text nor an aria-label: still an error that names the problem, and the entries are logged (log only)
     await page.setContent(mini(entry('<span style="display:none">Home</span>') + entry('<span style="display:none">Shorts</span>')));
     const error = await failureOf(landing.readCollapsedSideMenu());
     expect(error.message).toContain("Read the collapsed side menu text but it is empty");
+    expect(logged("Collapsed menu without drawn labels | html lang=null | 2 entries | Home [aria=null, title=null] | Shorts [aria=null, title=null]")).toBe(true);
+
+    // the capture log reads the aria-label of the LINK (the entry itself has none)
+    logs.length = 0;
+    await page.setContent(mini(entry('<a id="endpoint"><span style="display:none">Home</span></a>') + entry('<a id="endpoint" aria-label="  "></a>')));
+    await failureOf(landing.readCollapsedSideMenu());
+    expect(logged("2 entries | Home [aria=null, title=null] |  [aria=  , title=null]")).toBe(true);
 });
 
 test("P7 new side menu layout: the More group is opened once, the More row is not read, a usual menu is left alone", async ({ page }) => {
@@ -865,6 +879,65 @@ test("H10 Charts is optional in the new layout (Java nightly #705): both forms a
 });
 
 
+// ----- the collapsed menu has two texts too: the usual one and the icon-only one (D38)
+const collapsedRows = readJson("expectedSideMenuCollapsed.json");
+const COLLAPSED_NEW = "Expected Text New Layout";
+
+/** The allowed texts of a language for one column of expectedSideMenuCollapsed.json (only the placeholders that stand in that text). */
+function collapsedTexts(language: string, column: string): string[] {
+    const row = collapsedRows.find((candidate: { [column: string]: string }) => candidate["Language"] === language);
+    const base = row[column];
+    return allowedVersions(base, alternativesUsedBy(base, row["Alternatives"] ?? {}), false).map(version => version.text);
+}
+const isCollapsedAllowed = (language: string, column: string, pageText: string) => collapsedTexts(language, column).includes(normalizeForCompare(pageText));
+
+test("H11 icon-only collapsed menu (from the Java twin): each text accepts only its own menu, a wrong word, a missing or an extra entry and another language fail", async () => {
+    const problems: string[] = [];
+
+    for (const row of collapsedRows) {
+        const language = row["Language"];
+        const base = row[COLLAPSED_NEW];
+        if (typeof base !== "string" || base.trim() === "") {
+            problems.push(language + ': "' + COLLAPSED_NEW + '" is missing or empty');
+            continue;
+        }
+        const own = collapsedTexts(language, COLLAPSED_NEW);
+        const usual = collapsedTexts(language, "Expected Text");
+        if (own.some(text => text.includes("{") || text.includes("}"))) problems.push(language + ": a placeholder was not filled");
+        if (new Set(own).size !== own.length) problems.push(language + ": two icon-only versions give the same text");
+        // its own text is accepted (the first version is the usual wording of the language)
+        if (!isCollapsedAllowed(language, COLLAPSED_NEW, own[0])) problems.push(language + ": its own icon-only text is not accepted");
+        // each column rejects the other column's text
+        if (own.some(text => usual.includes(text))) problems.push(language + ": the icon-only and the usual text share a version");
+        if (isCollapsedAllowed(language, COLLAPSED_NEW, usual[0])) problems.push(language + ": the icon-only column accepts the usual text");
+        if (isCollapsedAllowed(language, "Expected Text", own[0])) problems.push(language + ": the usual column accepts the icon-only text");
+    }
+    expect(collapsedRows.length).toBe(53);
+    expect(problems).toEqual([]);
+
+    // negatives, spelled out for English (US): "Home Shorts Subscriptions More"
+    const english = "Home Shorts Subscriptions More";
+    expect(isCollapsedAllowed("English (US)", COLLAPSED_NEW, english), "its own text").toBe(true);
+    expect(isCollapsedAllowed("English (US)", "Expected Text", "Home Shorts Subscriptions You"), "the usual text, usual column").toBe(true);
+    expect(isCollapsedAllowed("English (US)", COLLAPSED_NEW, "Home Shorts Subscriptions You"), "the usual text, icon-only column").toBe(false);
+    expect(isCollapsedAllowed("English (US)", "Expected Text", english), "the icon-only text, usual column").toBe(false);
+    expect(isCollapsedAllowed("English (US)", COLLAPSED_NEW, "Home Shorts Subscriptions Less"), "a wrong word").toBe(false);
+    expect(isCollapsedAllowed("English (US)", COLLAPSED_NEW, "Home Shorts More"), "a missing entry").toBe(false);
+    expect(isCollapsedAllowed("English (US)", COLLAPSED_NEW, "Home Shorts Subscriptions More Extra"), "an extra entry").toBe(false);
+    expect(isCollapsedAllowed("English (US)", COLLAPSED_NEW, "Shorts Home Subscriptions More"), "the same words in another order").toBe(false);
+    expect(isCollapsedAllowed("English (US)", COLLAPSED_NEW, collapsedTexts("Deutsch", COLLAPSED_NEW)[0]), "another language's menu").toBe(false);
+    expect(isCollapsedAllowed("Deutsch", COLLAPSED_NEW, english), "the English menu for Deutsch").toBe(false);
+
+    // the Home wording of Azərbaycan keeps its two options, a third one fails; Svenska has no {you} here (its Du / Ditt YouTube belong to the usual text)
+    const az = (home: string) => home + " Shorts Abunəliklər Ardı";
+    expect(isCollapsedAllowed("Azərbaycan", COLLAPSED_NEW, az("Ev")), "az old wording").toBe(true);
+    expect(isCollapsedAllowed("Azərbaycan", COLLAPSED_NEW, az("Əsas səhifə")), "az new wording").toBe(true);
+    expect(isCollapsedAllowed("Azərbaycan", COLLAPSED_NEW, az("Ana səhifə")), "az a third wording must fail").toBe(false);
+    expect(collapsedTexts("Svenska", COLLAPSED_NEW), "no {you} in the icon-only text").toEqual(["Hem Shorts Prenumerationer Mer"]);
+    expect(isCollapsedAllowed("Svenska", COLLAPSED_NEW, "Hem Shorts Prenumerationer Du"), "the usual word for You").toBe(false);
+});
+
+
 // ================================================================ W: whole-test retry
 
 test("W1 whole-test retry: a test that fails on its first run is run again from the start (shows as flaky)", async ({}, testInfo) => {
@@ -906,6 +979,31 @@ test("D2 languages.json: every row is complete and the detection skip list is th
     }
     expect(languages.filter((row: { [column: string]: unknown }) => row["Detection Skipped"]).map((row: { [column: string]: unknown }) => row["Language"]))
         .toEqual(["Afrikaans", "Bahasa Indonesia"]);
+});
+
+test("D8 icon-only collapsed words: the detector agrees with languages.json for every language except the 2 skipped ones; the skip is only for those", async () => {
+    const languages = readJson("languages.json");
+    const wordsOf = (language: string) => collapsedTexts(language, COLLAPSED_NEW)[0];       // the usual wording of the icon-only text (4 words)
+    const disagree: string[] = [];
+
+    startCollecting();
+    for (const row of languages) {
+        const before = pendingCount();
+        checkDetectedLanguage(row["Language"], wordsOf(row["Language"]), row["Expected Language"], "collapsed side menu", false);     // false: nothing skipped, to see the raw result
+        if (pendingCount() > before) disagree.push(row["Language"]);
+        discardPendingChecks();
+    }
+    // only the two languages that languages.json skips are wrong, so no new entry is needed for the icon-only menu (the Java twin needed more)
+    expect(disagree.sort()).toEqual(["Afrikaans", "Bahasa Indonesia"]);
+
+    // a language that is not skipped keeps its check: a wrong expected language fails for Deutsch, and the skip flag (only set for the 2) is what hides it
+    const before = pendingCount();
+    checkDetectedLanguage("Deutsch", wordsOf("Deutsch"), "French", "collapsed side menu", false);
+    expect(pendingCount(), "Deutsch is checked").toBeGreaterThan(before);
+    discardPendingChecks();
+    checkDetectedLanguage("Afrikaans", wordsOf("Afrikaans"), "Afrikaans", "collapsed side menu", true);
+    expect(pendingCount(), "a skipped language is not checked").toBe(0);
+    stopCollecting();
 });
 
 test("D3 a name that has no row, or two rows, stops with an error that names the file", async () => {

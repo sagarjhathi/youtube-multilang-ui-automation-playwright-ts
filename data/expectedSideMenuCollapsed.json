@@ -1,11 +1,13 @@
 [
   {
     "Language": "Afrikaans",
-    "Expected Text": "Tuis Kortvideo's Intekeninge Myne"
+    "Expected Text": "Tuis Kortvideo's Intekeninge Myne",
+    "Expected Text New Layout": "Tuis Kortvideo's Intekeninge Meer"
   },
   {
     "Language": "Azərbaycan",
     "Expected Text": "{home} Shorts Abunəliklər Siz",
+    "Expected Text New Layout": "{home} Shorts Abunəliklər Ardı",
     "Alternatives": {
       "home": [
         "Ev",
@@ -15,119 +17,148 @@
   },
   {
     "Language": "Bahasa Indonesia",
-    "Expected Text": "Beranda Shorts Subscription Anda"
+    "Expected Text": "Beranda Shorts Subscription Anda",
+    "Expected Text New Layout": "Beranda Shorts Subscription Lainnya"
   },
   {
     "Language": "Bosanski",
-    "Expected Text": "Početna stranica Shorts Pretplate Vi"
+    "Expected Text": "Početna stranica Shorts Pretplate Vi",
+    "Expected Text New Layout": "Početna stranica Shorts Pretplate Više"
   },
   {
     "Language": "Català",
-    "Expected Text": "Inici Shorts Subscripcions Tu"
+    "Expected Text": "Inici Shorts Subscripcions Tu",
+    "Expected Text New Layout": "Inici Shorts Subscripcions Més"
   },
   {
     "Language": "Dansk",
-    "Expected Text": "Start Shorts Abonnementer Dig"
+    "Expected Text": "Start Shorts Abonnementer Dig",
+    "Expected Text New Layout": "Start Shorts Abonnementer Mere"
   },
   {
     "Language": "Deutsch",
-    "Expected Text": "Startseite Shorts Abos Mein YouTube"
+    "Expected Text": "Startseite Shorts Abos Mein YouTube",
+    "Expected Text New Layout": "Startseite Shorts Abos Mehr"
   },
   {
     "Language": "Eesti",
-    "Expected Text": "Avaleht Shorts Tellimused Teie"
+    "Expected Text": "Avaleht Shorts Tellimused Teie",
+    "Expected Text New Layout": "Avaleht Shorts Tellimused Rohkem"
   },
   {
     "Language": "English (India)",
-    "Expected Text": "Home Shorts Subscriptions You"
+    "Expected Text": "Home Shorts Subscriptions You",
+    "Expected Text New Layout": "Home Shorts Subscriptions More"
   },
   {
     "Language": "English (UK)",
-    "Expected Text": "Home Shorts Subscriptions You"
+    "Expected Text": "Home Shorts Subscriptions You",
+    "Expected Text New Layout": "Home Shorts Subscriptions More"
   },
   {
     "Language": "English (US)",
-    "Expected Text": "Home Shorts Subscriptions You"
+    "Expected Text": "Home Shorts Subscriptions You",
+    "Expected Text New Layout": "Home Shorts Subscriptions More"
   },
   {
     "Language": "Español (España)",
-    "Expected Text": "Inicio Shorts Suscripciones Tú"
+    "Expected Text": "Inicio Shorts Suscripciones Tú",
+    "Expected Text New Layout": "Inicio Shorts Suscripciones Más"
   },
   {
     "Language": "Español (Latinoamérica)",
-    "Expected Text": "Principal Shorts Suscripciones Tú"
+    "Expected Text": "Principal Shorts Suscripciones Tú",
+    "Expected Text New Layout": "Principal Shorts Suscripciones Más"
   },
   {
     "Language": "Español (US)",
-    "Expected Text": "Principal Shorts Suscripciones Tú"
+    "Expected Text": "Principal Shorts Suscripciones Tú",
+    "Expected Text New Layout": "Principal Shorts Suscripciones Más"
   },
   {
     "Language": "Euskara",
-    "Expected Text": "Orri nagusia Shorts Harpidetzak Zu"
+    "Expected Text": "Orri nagusia Shorts Harpidetzak Zu",
+    "Expected Text New Layout": "Orri nagusia Shorts Harpidetzak Gehiago"
   },
   {
     "Language": "Français",
-    "Expected Text": "Accueil Shorts Abonnements Vous"
+    "Expected Text": "Accueil Shorts Abonnements Vous",
+    "Expected Text New Layout": "Accueil Shorts Abonnements Plus"
   },
   {
     "Language": "Français (Canada)",
-    "Expected Text": "Accueil Shorts Abonnements Vous"
+    "Expected Text": "Accueil Shorts Abonnements Vous",
+    "Expected Text New Layout": "Accueil Shorts Abonnements Plus"
   },
   {
     "Language": "Hrvatski",
-    "Expected Text": "Početna Shorts Pretplate Moje"
+    "Expected Text": "Početna Shorts Pretplate Moje",
+    "Expected Text New Layout": "Početna Shorts Pretplate Više"
   },
   {
     "Language": "Íslenska",
-    "Expected Text": "Heim Shorts Áskriftir Þú"
+    "Expected Text": "Heim Shorts Áskriftir Þú",
+    "Expected Text New Layout": "Heim Shorts Áskriftir Meira"
   },
   {
     "Language": "Italiano",
-    "Expected Text": "Home Shorts Iscrizioni Tu"
+    "Expected Text": "Home Shorts Iscrizioni Tu",
+    "Expected Text New Layout": "Home Shorts Iscrizioni Altro"
   },
   {
     "Language": "Latviešu valoda",
-    "Expected Text": "Sākums Shorts Abonementi Jūs"
+    "Expected Text": "Sākums Shorts Abonementi Jūs",
+    "Expected Text New Layout": "Sākums Shorts Abonementi Vēl"
   },
   {
     "Language": "Lietuvių",
-    "Expected Text": "Pagrindinis Shorts Prenumeratos Jūs"
+    "Expected Text": "Pagrindinis Shorts Prenumeratos Jūs",
+    "Expected Text New Layout": "Pagrindinis Shorts Prenumeratos Daugiau"
   },
   {
     "Language": "Magyar",
-    "Expected Text": "Kezdőlap Shorts Feliratkozások Te"
+    "Expected Text": "Kezdőlap Shorts Feliratkozások Te",
+    "Expected Text New Layout": "Kezdőlap Shorts Feliratkozások Továbbiak"
   },
   {
     "Language": "Nederlands",
-    "Expected Text": "Home Shorts Abonnementen Jij"
+    "Expected Text": "Home Shorts Abonnementen Jij",
+    "Expected Text New Layout": "Home Shorts Abonnementen Meer"
   },
   {
     "Language": "Polski",
-    "Expected Text": "Główna Shorts Subskrypcje Ty"
+    "Expected Text": "Główna Shorts Subskrypcje Ty",
+    "Expected Text New Layout": "Główna Shorts Subskrypcje Więcej"
   },
   {
     "Language": "Português",
-    "Expected Text": "Início Shorts Subscrições Eu"
+    "Expected Text": "Início Shorts Subscrições Eu",
+    "Expected Text New Layout": "Início Shorts Subscrições Mais"
   },
   {
     "Language": "Português (Brasil)",
-    "Expected Text": "Início Shorts Inscrições Você"
+    "Expected Text": "Início Shorts Inscrições Você",
+    "Expected Text New Layout": "Início Shorts Inscrições Mais"
   },
   {
     "Language": "Shqip",
-    "Expected Text": "Faqja e parë Shorts Abonimet Ti"
+    "Expected Text": "Faqja e parë Shorts Abonimet Ti",
+    "Expected Text New Layout": "Faqja e parë Shorts Abonimet Më shumë"
   },
   {
     "Language": "Slovenščina",
-    "Expected Text": "Domača stran Kratki videoposnetki Naročnine Vi"
+    "Expected Text": "Domača stran Kratki videoposnetki Naročnine Vi",
+    "Expected Text New Layout": "Domača stran Kratki videoposnetki Naročnine Več"
   },
   {
     "Language": "Suomi",
-    "Expected Text": "Koti Shorts Tilaukset Sinä"
+    "Expected Text": "Koti Shorts Tilaukset Sinä",
+    "Expected Text New Layout": "Koti Shorts Tilaukset Lisää"
   },
   {
     "Language": "Svenska",
     "Expected Text": "Hem Shorts Prenumerationer {you}",
+    "Expected Text New Layout": "Hem Shorts Prenumerationer Mer",
     "Alternatives": {
       "you": [
         "Ditt YouTube",
@@ -137,90 +168,112 @@
   },
   {
     "Language": "Tiếng Việt",
-    "Expected Text": "Trang chủ Shorts Kênh đăng ký Bạn"
+    "Expected Text": "Trang chủ Shorts Kênh đăng ký Bạn",
+    "Expected Text New Layout": "Trang chủ Shorts Kênh đăng ký Khác"
   },
   {
     "Language": "Türkçe",
-    "Expected Text": "Ana Sayfa Shorts Abonelikler Siz"
+    "Expected Text": "Ana Sayfa Shorts Abonelikler Siz",
+    "Expected Text New Layout": "Ana Sayfa Shorts Abonelikler Daha fazla"
   },
   {
     "Language": "Беларуская",
-    "Expected Text": "Галоўная старонка Shorts Падпіскі Вы"
+    "Expected Text": "Галоўная старонка Shorts Падпіскі Вы",
+    "Expected Text New Layout": "Галоўная старонка Shorts Падпіскі Яшчэ"
   },
   {
     "Language": "Български",
-    "Expected Text": "Начало Shorts Абонаменти Вие"
+    "Expected Text": "Начало Shorts Абонаменти Вие",
+    "Expected Text New Layout": "Начало Shorts Абонаменти Още"
   },
   {
     "Language": "Русский",
-    "Expected Text": "Главная Shorts Подписки Вы"
+    "Expected Text": "Главная Shorts Подписки Вы",
+    "Expected Text New Layout": "Главная Shorts Подписки Ещё"
   },
   {
     "Language": "Українська",
-    "Expected Text": "Головна YouTube Shorts Підписки Ви"
+    "Expected Text": "Головна YouTube Shorts Підписки Ви",
+    "Expected Text New Layout": "Головна YouTube Shorts Підписки Більше"
   },
   {
     "Language": "Ελληνικά",
-    "Expected Text": "Αρχική Shorts Εγγραφές Εσείς"
+    "Expected Text": "Αρχική Shorts Εγγραφές Εσείς",
+    "Expected Text New Layout": "Αρχική Shorts Εγγραφές Περισσότερα"
   },
   {
     "Language": "Հայերեն",
-    "Expected Text": "Սկիզբ Shorts Հետևում եմ Դուք"
+    "Expected Text": "Սկիզբ Shorts Հետևում եմ Դուք",
+    "Expected Text New Layout": "Սկիզբ Shorts Հետևում եմ Ավելին"
   },
   {
     "Language": "עברית",
-    "Expected Text": "דף הבית Shorts מינויים הדף שלי"
+    "Expected Text": "דף הבית Shorts מינויים הדף שלי",
+    "Expected Text New Layout": "דף הבית Shorts מינויים עוד"
   },
   {
     "Language": "العربية",
-    "Expected Text": "الصفحة الرئيسية Shorts الاشتراكات أنت"
+    "Expected Text": "الصفحة الرئيسية Shorts الاشتراكات أنت",
+    "Expected Text New Layout": "الصفحة الرئيسية Shorts الاشتراكات المزيد"
   },
   {
     "Language": "فارسی",
-    "Expected Text": "صفحه اصلی کوته‌ویدیوها اشتراک‌ها شما"
+    "Expected Text": "صفحه اصلی کوته‌ویدیوها اشتراک‌ها شما",
+    "Expected Text New Layout": "صفحه اصلی کوته‌ویدیوها اشتراک‌ها بیشتر"
   },
   {
     "Language": "हिन्दी",
-    "Expected Text": "होम पेज Shorts सदस्यता आप"
+    "Expected Text": "होम पेज Shorts सदस्यता आप",
+    "Expected Text New Layout": "होम पेज Shorts सदस्यता ज़्यादा"
   },
   {
     "Language": "বাংলা",
-    "Expected Text": "হোম Shorts সাবস্ক্রিপশন আপনি"
+    "Expected Text": "হোম Shorts সাবস্ক্রিপশন আপনি",
+    "Expected Text New Layout": "হোম Shorts সাবস্ক্রিপশন আরও"
   },
   {
     "Language": "ਪੰਜਾਬੀ",
-    "Expected Text": "ਹੋਮ Shorts ਸਬਸਕ੍ਰਿਪਸ਼ਨਾਂ ਤੁਸੀਂ"
+    "Expected Text": "ਹੋਮ Shorts ਸਬਸਕ੍ਰਿਪਸ਼ਨਾਂ ਤੁਸੀਂ",
+    "Expected Text New Layout": "ਹੋਮ Shorts ਸਬਸਕ੍ਰਿਪਸ਼ਨਾਂ ਹੋਰ"
   },
   {
     "Language": "ગુજરાતી",
-    "Expected Text": "હોમ Shorts સબ્સ્ક્રિપ્શન તમે"
+    "Expected Text": "હોમ Shorts સબ્સ્ક્રિપ્શન તમે",
+    "Expected Text New Layout": "હોમ Shorts સબ્સ્ક્રિપ્શન વધુ"
   },
   {
     "Language": "தமிழ்",
-    "Expected Text": "முகப்பு Shorts சந்தாக்கள் நீங்கள்"
+    "Expected Text": "முகப்பு Shorts சந்தாக்கள் நீங்கள்",
+    "Expected Text New Layout": "முகப்பு Shorts சந்தாக்கள் மேலும்"
   },
   {
     "Language": "తెలుగు",
-    "Expected Text": "మొదటి ట్యాబ్ Shorts సబ్‌స్క్రిప్షన్‌లు ఖాతా"
+    "Expected Text": "మొదటి ట్యాబ్ Shorts సబ్‌స్క్రిప్షన్‌లు ఖాతా",
+    "Expected Text New Layout": "మొదటి ట్యాబ్ Shorts సబ్‌స్క్రిప్షన్‌లు మరిన్ని"
   },
   {
     "Language": "中文 (简体)",
-    "Expected Text": "首页 Shorts 订阅 我"
+    "Expected Text": "首页 Shorts 订阅 我",
+    "Expected Text New Layout": "首页 Shorts 订阅 更多"
   },
   {
     "Language": "中文 (繁體)",
-    "Expected Text": "首頁 Shorts 訂閱內容 個人中心"
+    "Expected Text": "首頁 Shorts 訂閱內容 個人中心",
+    "Expected Text New Layout": "首頁 Shorts 訂閱內容 更多"
   },
   {
     "Language": "中文 (香港)",
-    "Expected Text": "主頁 Shorts 訂閱項目 個人中心"
+    "Expected Text": "主頁 Shorts 訂閱項目 個人中心",
+    "Expected Text New Layout": "主頁 Shorts 訂閱項目 更多"
   },
   {
     "Language": "日本語",
-    "Expected Text": "ホーム ショート 登録チャンネル マイページ"
+    "Expected Text": "ホーム ショート 登録チャンネル マイページ",
+    "Expected Text New Layout": "ホーム ショート 登録チャンネル その他"
   },
   {
     "Language": "한국어",
-    "Expected Text": "홈 Shorts 구독 내 페이지"
+    "Expected Text": "홈 Shorts 구독 내 페이지",
+    "Expected Text New Layout": "홈 Shorts 구독 더보기"
   }
 ]

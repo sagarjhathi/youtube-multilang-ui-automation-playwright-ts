@@ -3,6 +3,9 @@ import SafeActions from "../utils/SafeActions";
 import GenericUtility from "../utils/GenericUtility";
 import { attachShot } from "../utils/Evidence";
 
+/** Which collapsed side menu the page showed: the usual one (labels drawn) or the icon-only one (labels only in the aria-label of each entry's link). */
+export type CollapsedMenuVariant = "usual" | "icon-only";
+
 class YtLandingPage {
 
     private page: Page;
@@ -16,6 +19,9 @@ class YtLandingPage {
     private static MENU_STABLE_READS = 10;
     private static MENU_STABLE_WAIT = 500;
 
+    // put in front of the aria-label words while reading the collapsed menu, so one read can tell "drawn text" from "icon-only words"
+    private static ICON_ONLY_MARK = "icon-only|";
+
     // top bar
     private settingsButton: Locator;               // the Settings button at the top right
     private sideMenuButton: Locator;               // the hamburger button at the top left (opens and closes the side menu)
@@ -28,6 +34,7 @@ class YtLandingPage {
     private sideMenuMoreItems: Locator;         // the entries inside that section
     private newLayoutSideMenuEntries: Locator;  // every visible entry of the new menu except the More row
     private collapsedSideMenuEntries: Locator;
+    private collapsedSideMenuLinks: Locator;       // the link inside each collapsed entry (a#endpoint): in the icon-only menu its aria-label holds the word
 
     // settings menu (the popup of the Settings button)
     private settingsMenu: Locator;                // the whole popup
@@ -57,6 +64,7 @@ class YtLandingPage {
         this.sideMenuMoreItems = page.locator("//ytd-guide-collapsible-section-entry-renderer//*[@id='section-items']//ytd-guide-entry-renderer");
         this.newLayoutSideMenuEntries = page.locator("//ytd-guide-entry-renderer[not(@id='header-entry')]").filter({ visible: true });
         this.collapsedSideMenuEntries = page.locator("//ytd-mini-guide-renderer[@class='style-scope ytd-app']//ytd-mini-guide-entry-renderer");
+        this.collapsedSideMenuLinks = this.collapsedSideMenuEntries.locator("a#endpoint");     // read live 2026-12-19 by the Java twin: every entry has <a id="endpoint" aria-label="Home">
 
         this.settingsMenu = page.locator("//ytd-multi-page-menu-renderer");
         this.settingsMenuRow = page.locator("//ytd-multi-page-menu-renderer//ytd-compact-link-renderer").filter({ visible: true }).first();     // language independent
@@ -274,17 +282,65 @@ class YtLandingPage {
     }
 
     /**
-     * Text of the collapsed side menu, all the items joined with a space.
-     * An empty text is an error, not a value to compare: on CI runs #145 and #146 YouTube showed the collapsed menu as icons whose
-     * labels are in the page but not drawn (the whole browser session long), so every language read "". The error names that, so
-     * LoopGuard stops after a few rows and the message tells the reader to re-run.
+     * Text of the collapsed side menu, all the items joined with a space, and which variant it was.
+     * Usual variant: the labels are drawn, the visible text is the menu text. Icon-only variant (YouTube serves it per browser session, seen on
+     * CI runs #145 to #151): the four entries (Home, Shorts, Subscriptions, More) have their labels in the page but not drawn, so the visible
+     * text is empty; the word of each entry is the aria-label of its link (a#endpoint). Then those words are joined and returned, and the
+     * variant says "icon-only", so the caller compares against the matching expected text. An empty visible text AND no aria-label at all is
+     * still an error that names the problem (never a value to compare), so LoopGuard stops after a few rows.
      */
-    public async readCollapsedSideMenu(): Promise<string> {
-        const text = await this.readSideMenuText(this.collapsedSideMenuEntries);
-        if (text.trim() === "") {
-            throw new Error("Read the collapsed side menu text but it is empty: the menu shows icons without text labels (a YouTube variant seen on CI runs #145, #146, #148 and #150). It lasts the whole browser session and can also hit the whole-test retry, so this is not a wording failure; run the test again later | page=" + this.page.url());
+    public async readCollapsedSideMenu(): Promise<{ text: string; variant: CollapsedMenuVariant }> {
+        // One read = the visible text, or, when there is none, the aria-labels with a mark in front. readUntilStable then waits until the same
+        // thing is read 3 times in a row, so a menu that is still loading is not mistaken for the icon-only one, and the icon-only one settles
+        // in about a second (the same wait as the usual menu) instead of the whole empty-read wait.
+        const read = async (): Promise<string> => {
+            const visible = await this.genericUtility.joinTexts(await this.safeActions.safeFindElements(this.collapsedSideMenuEntries));
+            if (visible.trim() !== "") {
+                return visible;
+            }
+            const labels = (await this.readCollapsedMenuAriaLabels()).join(" ");
+            return labels.trim() === "" ? "" : YtLandingPage.ICON_ONLY_MARK + labels;
+        };
+        const text = await this.readUntilStable(read);
+        if (text.startsWith(YtLandingPage.ICON_ONLY_MARK)) {
+            return { text: text.slice(YtLandingPage.ICON_ONLY_MARK.length), variant: "icon-only" };
         }
-        return text;
+        if (text.trim() !== "") {
+            return { text, variant: "usual" };
+        }
+
+        await this.logCollapsedMenuLabels();
+        throw new Error("Read the collapsed side menu text but it is empty: the entries show no text and their links have no aria-label either (the icon-only variant of CI runs #145 to #151 normally has them, so YouTube may have changed it) | page=" + this.page.url());
+    }
+
+    /** The aria-label of the link of every collapsed entry, trimmed ("" where an entry has none). Read once, no waiting. */
+    private async readCollapsedMenuAriaLabels(): Promise<string[]> {
+        return await this.collapsedSideMenuLinks.evaluateAll(links => links.map(link => (link.getAttribute("aria-label") ?? "").trim()));
+    }
+
+    /**
+     * Log only, never changes the result: the entries of the collapsed menu when the read found neither visible text nor an aria-label, with
+     * the page language, so a run shows what the entries really contain. Per entry: its text content, the aria-label of its link
+     * (a#endpoint, not of the entry itself: the entry has none) and its title. A failure to read them is logged and swallowed: the caller
+     * still throws its own error.
+     */
+    private async logCollapsedMenuLabels(): Promise<void> {
+        try {
+            const entries = await this.collapsedSideMenuEntries.all();
+            const labels: string[] = [];
+            for (const entry of entries) {
+                const found = await entry.evaluate(element => ({
+                    text: (element.textContent ?? "").replace(/\s+/g, " ").trim(),
+                    aria: element.querySelector("a#endpoint")?.getAttribute("aria-label") ?? null,
+                    title: element.getAttribute("title"),
+                }));
+                labels.push(found.text + " [aria=" + found.aria + ", title=" + found.title + "]");
+            }
+            const htmlLang = await this.page.locator("html").getAttribute("lang");
+            console.log("Collapsed menu without drawn labels | html lang=" + htmlLang + " | " + entries.length + " entries | " + labels.join(" | "));
+        } catch (e) {
+            console.log("Could not read the hidden labels of the collapsed menu: " + e);
+        }
     }
 
     /** The text of the open settings menu, read once. */

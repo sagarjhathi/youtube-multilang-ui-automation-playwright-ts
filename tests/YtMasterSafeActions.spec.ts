@@ -164,6 +164,9 @@ test("verifyingSideMenuLanguage_Expanded", async ({ page }) => {
 test.describe(() => {
     test.describe.configure({ retries: 0 });
 
+    // YouTube serves one of two collapsed menus per browser session: the usual one (labels drawn) or the icon-only one (Home, Shorts, Subscriptions,
+    // More; the words are only in the aria-label of each entry's link). The page object reads whichever it is and says which; each variant has its
+    // own expected text and accepts only its own menu (D38, README "Known issues").
     test("verifyingSideMenuText_Collapsed", async ({ page }) => {
         const landingPage = new YtLandingPage(page);
 
@@ -181,19 +184,32 @@ test.describe(() => {
 
                 await landingPage.pickLanguage(language);
 
-                const actualText = await landingPage.readCollapsedSideMenu();
+                const { text: actualText, variant } = await landingPage.readCollapsedSideMenu();
+                const iconOnly = variant === "icon-only";
+                console.log("Collapsed menu variant | " + language + " | " + variant);
                 // Most rows have one expected text. A row with "Alternatives" (same idea as the expanded menu) has a few allowed versions.
                 const expectedRow = expectedCollapsedMenus.get(language);
-                // false: the collapsed text is only trimmed, nothing is stripped from it (the page text is not stripped either)
-                const versions = allowedVersions(canary(expectedRow["Expected Text"], i, 0), expectedRow["Alternatives"] ?? {}, false);
+                const baseColumn = iconOnly ? "Expected Text New Layout" : "Expected Text";
+                const baseText = expectedRow[baseColumn];
+                if (!baseText || baseText.trim() === "") {
+                    throw new Error('No "' + baseColumn + '" for ' + language + " in expectedSideMenuCollapsed.json");
+                }
+                // false: the collapsed text is only trimmed, nothing is stripped from it (the page text is not stripped either).
+                // Only the placeholders that stand in the chosen text are used (the icon-only text has no {you}).
+                const versions = allowedVersions(canary(baseText, i, 0), alternativesUsedBy(baseText, expectedRow["Alternatives"] ?? {}), false);
                 const actual = normalizeForCompare(actualText);
                 const matched = versions.find(version => version.text === actual);
                 const expected = matched ? actual : versions[0].text;      // nothing matches: the failure shows the difference to the usual version
 
-                logComparison("Collapsed side menu", language, actual, expected, " | version: " + (matched ? (matched.description || "usual") : "none of the " + versions.length + " matches"));
+                logComparison("Collapsed side menu", language, actual, expected, " | version: " + (matched ? (matched.description || (iconOnly ? "icon-only" : "usual")) : "none of the " + versions.length + " matches"));
                 // same counts as the expanded test, so the report shows which rows used another wording and which matched nothing
                 if (!matched) {
                     guard.countForSummary("unknown version");
+                } else if (iconOnly) {
+                    guard.countForSummary("icon-only layout");
+                    if (matched !== versions[0]) {
+                        guard.countForSummary("other version");
+                    }
                 } else if (matched === versions[0]) {
                     guard.countForSummary("usual version");
                 } else {
@@ -216,6 +232,8 @@ test.describe(() => {
 });
 
 
+// In the icon-only collapsed menu the text sent to the detector is the four aria-label words (Home, Shorts, Subscriptions, More). Run offline over
+// all 53 word sets, the detector disagrees only for Afrikaans and Bahasa Indonesia, which are already skipped (offline test D8).
 test("verifyingSideMenuLanguage_Collapsed", async ({ page }) => {
     const landingPage = new YtLandingPage(page);
     const genericUtility = new GenericUtility(page);
@@ -234,7 +252,11 @@ test("verifyingSideMenuLanguage_Collapsed", async ({ page }) => {
 
             await landingPage.pickLanguage(language);
 
-            const sideMenuText = await landingPage.readCollapsedSideMenu();
+            const { text: sideMenuText, variant } = await landingPage.readCollapsedSideMenu();
+            console.log("Collapsed menu variant | " + language + " | " + variant);
+            if (variant === "icon-only") {
+                guard.countForSummary("icon-only layout");
+            }
 
             // Known weak spot, left as it is on purpose: the collapsed menu has only 3 or 4 short entries (14 to 46 characters), so this is the
             // least reliable detection. It passed 53 of 53 in run #123, and the exact <html lang> check below still tells every language apart.

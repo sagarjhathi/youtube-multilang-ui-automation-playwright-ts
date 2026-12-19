@@ -59,7 +59,7 @@ utils/GenericUtility.ts            small shared helpers on a Page
 utils/RunSize.ts                   how many languages or locations a run checks
 utils/Evidence.ts                  screenshots of failures (kept only where something went wrong, with a text note)
 tests/YtMasterSafeActions.spec.ts  the 9 LIVE tests (run on CI in 4 shards)
-tests/FallbackMechanisms.spec.ts   48 OFFLINE tests on fake pages (no network)
+tests/FallbackMechanisms.spec.ts   50 OFFLINE tests on fake pages (no network)
 .github/workflows/playwright.yml   CI: offline-checks -> test (4 shards) -> merge-reports (+ notify-offline-failure)
 .github/pages/index.html           landing page of the report hub
 docs/                              GIT-IGNORED local notes: HANDOFF (live state), STATUS (counts, backlog), DECISIONS, LESSONS,
@@ -67,7 +67,7 @@ docs/                              GIT-IGNORED local notes: HANDOFF (live state)
 .claude/                           GIT-IGNORED local: settings.json, skills, agents
 ```
 
-**Test counts** (from `npx playwright test --list`, run 2026-12-19): 57 tests in 2 files = 9 live + 48 offline (H4c, H4d new on 2026-12-03, D7 and H4e new on 2026-12-05, P6 and P7 new on 2026-12-18, H7 to H10 new on 2026-12-19; P7 rewritten for the new side menu layout). With `BROWSERS=all` the live spec lists 45 (9 per browser). A real CI report of 2026-11-20 showed 9 of 9 live tests (read from the published Playwright report).
+**Test counts** (from `npx playwright test --list`, run 2026-12-19): 59 tests in 2 files = 9 live + 50 offline (H4c, H4d new on 2026-12-03, D7 and H4e new on 2026-12-05, P6 and P7 new on 2026-12-18, H7 to H11 and D8 new on 2026-12-19; P6 and P7 rewritten on 2026-12-19 for the icon-only collapsed form and the new expanded layout). With `BROWSERS=all` the live spec lists 45 (9 per browser). A real CI report of 2026-11-20 showed 9 of 9 live tests (read from the published Playwright report).
 
 **Git-ignored:** `docs/`, `.claude/`, `CLAUDE.local.md`, `.env`, `.env.*`, `node_modules/`, `test-results/`, `playwright-report/`, `blob-report/`, `allure-results/`, `allure-report/`. **Tracked:** everything else, including `CLAUDE.md`. Nothing under `docs/` or `.claude/` is tracked (checked with `git ls-files` and `git ls-files -ci --exclude-standard`, both empty on 2026-11-22). Only `CLAUDE.md` is tracked of the agent setup files; the rest are local and ignored, so where they live does not matter.
 
@@ -81,7 +81,7 @@ Run from the repo root. Status: **verified** = run on 2026-11-22; otherwise UNVE
 | Lint | none. The repo has no lint tool and no lint script | verified by reading `package.json` |
 | Unit tests | none separate; the OFFLINE suite is the fast check: `npm run offline-checks` (= `playwright test tests/FallbackMechanisms.spec.ts`) | **verified** 2026-12-05: 41 passed + 1 flaky (W1, on purpose), 29.4 s |
 | One offline test | `npx playwright test tests/FallbackMechanisms.spec.ts -g "H4b"` | **verified** (passed) |
-| List tests | `npm run list-tests` (= `playwright test --list`, 53); `npx playwright test tests/YtMasterSafeActions.spec.ts --list` (9) | **verified** |
+| List tests | `npm run list-tests` (= `playwright test --list`, 59); `npx playwright test tests/YtMasterSafeActions.spec.ts --list` (9) | **verified** |
 | One live case | `npx playwright test tests/YtMasterSafeActions.spec.ts -g "verifyingSearchFilterText$"` | UNVERIFIED today; LIVE, ask first |
 | A shard | `npx playwright test tests/YtMasterSafeActions.spec.ts --shard=1/4` | UNVERIFIED today; LIVE, ask first (this is what CI runs) |
 | Whole live suite | `npx playwright test tests/YtMasterSafeActions.spec.ts` | LIVE, 20-30 min per long test locally; never run it to "check" |
@@ -156,7 +156,7 @@ Machine notes: no `python`, `jq` or `gh` on the owner's PC; use `node` and `curl
 - Do not rename packages, remove dependencies or edit `package.json`, `playwright.config.ts` or the workflow as a side effect of another task.
 - Do not let the README drift: update it in the same session as the code.
 - No `git push --force`, `git reset --hard` or branch deletion unasked.
-- Policy decisions that were deliberate: the Hype/Live swapping side-menu entry is deferred (backlog); the loops are left as 8 repeated copies on purpose (owner, 2026-10-30); do not change SafeActions or the recovery logic without CI evidence.
+- Policy decisions that were deliberate: the collapsed side menu has two forms (D38, owner 2026-12-19; it reverses D37, which made the icon-only form fail on purpose): the usual one with drawn labels, and the icon-only one (Home, Shorts, Subscriptions, More; seen on CI runs #145 to #151) whose words are only the `aria-label` of each entry's `a#endpoint` link. The page object reads whichever it finds and says which, each form has its own expected column (`Expected Text`, `Expected Text New Layout`) and accepts only its own menu; an entry with neither text nor aria-label is still a clear error (stops after 5 items). Do not skip these tests and do not merge the two columns into one list. The Hype/Live swapping side-menu entry is deferred (backlog); the loops are left as 8 repeated copies on purpose (owner, 2026-10-30); do not change SafeActions or the recovery logic without CI evidence.
 - Do not modify the Java repo from here.
 
 ## 8. Glossary
