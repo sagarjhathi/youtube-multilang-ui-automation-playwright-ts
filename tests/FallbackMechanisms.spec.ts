@@ -520,6 +520,35 @@ test("P7 new side menu layout: the More group is opened once, the More row is no
     expect(await landing.readExpandedSideMenu()).toBe("Home Shorts Subs You");
 });
 
+test("P8 layout check: a More row that is drawn late is waited for, a usual menu is believed only when it has more than 3 entries, an unknown menu is an error", async ({ page }) => {
+    // nightly run #155: the check ran while only Home, Shorts and Subscriptions were drawn, answered "usual", and the usual read failed
+    const landing = new YtLandingPage(page);
+    const entry = (text: string) => '<ytd-guide-entry-renderer class="style-scope ytd-guide-section-renderer" style="display:block;width:80px;height:20px">' + text + '</ytd-guide-entry-renderer>';
+    const three = entry("Home") + entry("Shorts") + entry("Subs");
+    const moreGroup = '<ytd-guide-collapsible-section-entry-renderer><ytd-guide-entry-renderer id="header-entry" style="display:block;width:80px;height:20px">More</ytd-guide-entry-renderer></ytd-guide-collapsible-section-entry-renderer>';
+    // the same page, with something added to it after 1.5 seconds
+    const lateAdd = (html: string) => '<ytd-guide-section-renderer id="menu">' + three + '</ytd-guide-section-renderer>' +
+      '<script>setTimeout(() => { document.getElementById("menu").insertAdjacentHTML("beforeend", ' + JSON.stringify(html) + '); }, 1500);</script>';
+
+    // the More row appears late: not "usual" after the first look, but "new" once it is drawn
+    await page.setContent(lateAdd(moreGroup));
+    expect(await landing.isNewSideMenuLayout(), "More row drawn after 1.5 s").toBe(true);
+
+    // the usual menu fills up late (a 4th entry): "usual", but only once it has more than 3 entries
+    await page.setContent(lateAdd(entry("You")));
+    expect(await landing.isNewSideMenuLayout(), "4th usual entry drawn after 1.5 s").toBe(false);
+
+    // a full usual menu is answered at once
+    await page.setContent('<ytd-guide-section-renderer>' + three + entry("You") + '</ytd-guide-section-renderer>');
+    const started = Date.now();
+    expect(await landing.isNewSideMenuLayout()).toBe(false);
+    expect(Date.now() - started, "a menu that is already drawn is not waited for").toBeLessThan(1000);
+
+    // only 3 entries and no More row, and it stays so: the answer is unknown, which is an error and never a silent "usual"
+    await page.setContent('<ytd-guide-section-renderer>' + three + '</ytd-guide-section-renderer>');
+    await expect(landing.isNewSideMenuLayout()).rejects.toThrow("Could not tell the side menu layout");
+});
+
 test("P5 the item loop, end to end: an empty settings read plus a failing click are repeated and the test passes", async ({ page }) => {
     // the Vietnamese case of run #47 on a fake page: attempt 1 reads an empty text (failed check) and then a click fails
     const landing = new YtLandingPage(page);

@@ -59,7 +59,7 @@ utils/GenericUtility.ts            small shared helpers on a Page
 utils/RunSize.ts                   how many languages or locations a run checks
 utils/Evidence.ts                  screenshots of failures (kept only where something went wrong, with a text note)
 tests/YtMasterSafeActions.spec.ts  the 9 LIVE tests (run on CI in 4 shards)
-tests/FallbackMechanisms.spec.ts   51 OFFLINE tests on fake pages (no network)
+tests/FallbackMechanisms.spec.ts   52 OFFLINE tests on fake pages (no network)
 .github/workflows/playwright.yml   CI: offline-checks -> test (4 shards) -> merge-reports (+ notify-offline-failure)
 .github/pages/index.html           landing page of the report hub
 docs/                              GIT-IGNORED local notes: HANDOFF (live state), STATUS (counts, backlog), DECISIONS, LESSONS,
@@ -67,7 +67,7 @@ docs/                              GIT-IGNORED local notes: HANDOFF (live state)
 .claude/                           GIT-IGNORED local: settings.json, skills, agents
 ```
 
-**Test counts** (from `npx playwright test --list`, run 2026-12-19): 60 tests in 2 files = 9 live + 51 offline (H4c, H4d new on 2026-12-03, D7 and H4e new on 2026-12-05, P6 and P7 new on 2026-12-18, H7 to H11, D8 and D9 new on 2026-12-19; P6 and P7 rewritten on 2026-12-19 for the icon-only collapsed form and the new expanded layout). With `BROWSERS=all` the live spec lists 45 (9 per browser). A real CI report of 2026-11-20 showed 9 of 9 live tests (read from the published Playwright report).
+**Test counts** (from `npx playwright test --list`, run 2026-12-20): 61 tests in 2 files = 9 live + 52 offline (P8 new on 2026-12-20, H4c, H4d new on 2026-12-03, D7 and H4e new on 2026-12-05, P6 and P7 new on 2026-12-18, H7 to H11, D8 and D9 new on 2026-12-19; P6 and P7 rewritten on 2026-12-19 for the icon-only collapsed form and the new expanded layout). With `BROWSERS=all` the live spec lists 45 (9 per browser). A real CI report of 2026-11-20 showed 9 of 9 live tests (read from the published Playwright report).
 
 **Git-ignored:** `docs/`, `.claude/`, `CLAUDE.local.md`, `.env`, `.env.*`, `node_modules/`, `test-results/`, `playwright-report/`, `blob-report/`, `allure-results/`, `allure-report/`. **Tracked:** everything else, including `CLAUDE.md`. Nothing under `docs/` or `.claude/` is tracked (checked with `git ls-files` and `git ls-files -ci --exclude-standard`, both empty on 2026-11-22). Only `CLAUDE.md` is tracked of the agent setup files; the rest are local and ignored, so where they live does not matter.
 
@@ -79,9 +79,9 @@ Run from the repo root. Status: **verified** = run on 2026-11-22; otherwise UNVE
 |---|---|---|
 | Typecheck | `npm run typecheck` (= `tsc --noEmit -p .`, local TypeScript 7.0.2) | **verified**, exit 0 |
 | Lint | none. The repo has no lint tool and no lint script | verified by reading `package.json` |
-| Unit tests | none separate; the OFFLINE suite is the fast check: `npm run offline-checks` (= `playwright test tests/FallbackMechanisms.spec.ts`) | **verified** 2026-12-19: 50 passed + 1 flaky (W1, on purpose), about 40 s (once 2 flaky, B-30) |
+| Unit tests | none separate; the OFFLINE suite is the fast check: `npm run offline-checks` (= `playwright test tests/FallbackMechanisms.spec.ts`) | **verified** 2026-12-20: 51 passed + 1 flaky (W1, on purpose), about 40 s (once 2 flaky, B-30) |
 | One offline test | `npx playwright test tests/FallbackMechanisms.spec.ts -g "H4b"` | **verified** (passed) |
-| List tests | `npm run list-tests` (= `playwright test --list`, 60); `npx playwright test tests/YtMasterSafeActions.spec.ts --list` (9) | **verified** |
+| List tests | `npm run list-tests` (= `playwright test --list`, 61); `npx playwright test tests/YtMasterSafeActions.spec.ts --list` (9) | **verified** |
 | One live case | `npx playwright test tests/YtMasterSafeActions.spec.ts -g "verifyingSearchFilterText$"` | UNVERIFIED today; LIVE, ask first |
 | A shard | `npx playwright test tests/YtMasterSafeActions.spec.ts --shard=1/4` | UNVERIFIED today; LIVE, ask first (this is what CI runs) |
 | Whole live suite | `npx playwright test tests/YtMasterSafeActions.spec.ts` | LIVE, 20-30 min per long test locally; never run it to "check" |
@@ -120,7 +120,7 @@ Machine notes: no `python`, `jq` or `gh` on the owner's PC; use `node` and `curl
   - Missing data or a missing page option throws an error that names it; it never silently passes. A skipped detection (`Detection Skipped` in `languages.json`: Afrikaans, Bahasa Indonesia) is logged as skipped and the `<html lang>` check still runs. The code has no `test.skip` (grep, 2026-11-22).
   - Text compares are case-sensitive after normalization (`normalizeForCompare`). The expanded menu compares against **allowed versions**: base text with `{placeholders}`; the row's `Alternatives` object lists the options (`""` = entry missing); every combination is allowed. YouTube serves two forms of the expanded menu and two of the collapsed one per browser session, so each of those two text tests picks its base column by what the page shows: `Expected Text` (usual) or `Expected Text New Layout` (expanded: the new menu with a "More" group; collapsed: the icon-only menu read from aria-labels), and each column accepts only its own menu (D35, D38).
 - **Git:** branches seen: `master` (used) and `recovery` (old, merged by PRs #1 and #2); remote also has `gh-pages` (published reports; never touch by hand). The workflow triggers on `main` and `master`, but no `main` exists. **The owner makes every commit and push.** No commit-message format or branching convention is defined here.
-- **CI:** workflow `Playwright tests`. Jobs: `offline-checks` (runs the offline suite first; if it fails the rest is skipped) -> `test` (matrix of 4 shards, `--shard=i/4`, `fail-fast` off) -> `merge-reports` (merges blob reports, Allure, coverage check, publishes to `gh-pages`, stays green) plus `notify-offline-failure`. Triggers: push and pull_request on main/master, manual run with switches `canary`, `check_failed_tests`, `check_lost_shard`, and nightly cron `13 20 * * *` UTC (01:43 IST). `concurrency` group per ref cancels older runs; publishing has its own lock `gh-pages-publish`; pull requests build reports but never publish. Discord messages (secret `YT_PLAYWRIGHT`): each shard start, the merge-reports result, offline-check failure; all `continue-on-error: true`.
+- **CI:** workflow `Playwright tests`. Jobs: `offline-checks` (runs the offline suite first; if it fails the rest is skipped) -> `test` (matrix of 4 shards, `--shard=i/4`, `fail-fast` off) -> `merge-reports` (merges blob reports, Allure, coverage check, publishes to `gh-pages`, stays green) plus `notify-offline-failure`. Triggers: push and pull_request on main/master, manual run with switches `canary`, `check_failed_tests`, `check_lost_shard`, and nightly cron `13 20 * * *` UTC (01:43 IST). `concurrency` group per ref cancels older runs; publishing has its own lock `gh-pages-publish`; pull requests build reports but never publish. Before the push, `merge-reports` leaves out any file over 90 MB (GitHub refuses 100 MB; nightly #155 lost its publish to a 120 MB trace). Discord messages (secret `YT_PLAYWRIGHT`): each shard start, the merge-reports result, offline-check failure; all `continue-on-error: true`.
 
 ## 6. Rules for agents
 

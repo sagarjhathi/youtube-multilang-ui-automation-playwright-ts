@@ -19,6 +19,10 @@ class YtLandingPage {
     private static MENU_STABLE_READS = 10;
     private static MENU_STABLE_WAIT = 500;
 
+    // the layout question waits at most this long (ms) for the menu to be drawn, asking again every LAYOUT_POLL ms
+    private static LAYOUT_WAIT = 8000;
+    private static LAYOUT_POLL = 250;
+
     // put in front of the aria-label words while reading the collapsed menu, so one read can tell "drawn text" from "icon-only words"
     private static ICON_ONLY_MARK = "icon-only|";
 
@@ -161,9 +165,26 @@ class YtLandingPage {
      * twin): the usual one (Home ... Report history) and a new one with only Home, Shorts, Subscriptions and a "More" row that folds the rest
      * (YouTube Premium, Music, Kids, ..., no You/History). True when the More row is there. It stays true after More is opened, because the
      * row keeps its text, so this can be asked again at any time. Call it with the side menu expanded.
+     *
+     * The menu is drawn entry by entry, so the More row can be missing for a moment while Home, Shorts and Subscriptions are already there
+     * (nightly run #155: one row was taken for the usual menu, read with 3 entries and failed). A missing More row is therefore only believed
+     * when the usual menu is really there, which has more than 3 entries. If neither shows up in LAYOUT_WAIT ms the answer is not known:
+     * that is an error that names the problem (never a guess), so the loop retries the language.
      */
     public async isNewSideMenuLayout(): Promise<boolean> {
-        return await this.sideMenuMoreRow.isVisible();
+        const deadline = Date.now() + YtLandingPage.LAYOUT_WAIT;
+        for (;;) {
+            if (await this.sideMenuMoreRow.isVisible()) {
+                return true;
+            }
+            if ((await this.expandedSideMenuEntries.count()) > 3) {
+                return false;
+            }
+            if (Date.now() >= deadline) {
+                throw new Error("Could not tell the side menu layout: after " + YtLandingPage.LAYOUT_WAIT + " ms there is no More row and the usual menu has " + (await this.expandedSideMenuEntries.count()) + " entries (3 or less) | page=" + this.page.url());
+            }
+            await this.page.waitForTimeout(YtLandingPage.LAYOUT_POLL);
+        }
     }
 
     /**

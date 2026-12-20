@@ -410,6 +410,14 @@ jobs:
           fi
           touch .nojekyll
 
+          # GitHub refuses a push that holds a file over 100 MB. Nightly run #155: the trace of one failing 53-language test was 120 MB
+          # and the whole publish was rejected, so the hub kept showing the older run. A failing test is when the report matters most,
+          # so a file over 90 MB is left out of the published report (the run artifacts still have it) and the run says so.
+          find . -path ./.git -prune -o -type f -size +90M -print | while read -r big; do
+            echo "::warning title=File too big to publish::$big ($(du -h "$big" | cut -f1)) is over 90 MB and was left out of the published report; it is still in the run artifacts"
+            rm -f "$big"
+          done
+
           # One fresh commit each time, so the branch never grows with old reports.
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
