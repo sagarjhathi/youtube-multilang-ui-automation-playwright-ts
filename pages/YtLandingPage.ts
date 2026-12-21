@@ -59,7 +59,9 @@ class YtLandingPage {
 
         this.settingsButton = page.locator("//ytd-topbar-menu-button-renderer[@class='style-scope ytd-masthead style-default']").first();     // the host element, same locator as the Java project (the inner <a> is not always in the page)
         this.sideMenuButton = page.locator("//ytd-topbar-logo-renderer[@id='logo']/preceding-sibling::*[@id='guide-button']");
-        this.searchBox = page.locator("//input[@class='ytSearchboxComponentInput yt-searchbox-input title']");
+        // YouTube serves the search box in two forms per browser session: the usual <input>, and (seen in nightly run #157) the "Ask YouTube"
+        // form, a <textarea role="combobox"> with the extra class ytSearchboxComponentInputTextArea. Both are the same box for the tests.
+        this.searchBox = page.locator("//input[@class='ytSearchboxComponentInput yt-searchbox-input title'] | //textarea[contains(@class,'ytSearchboxComponentInput') and contains(@class,'yt-searchbox-input')]");
         this.countryCodeLabel = page.locator("(//span[@id='country-code'])[1]");
 
         this.expandedSideMenuEntries = page.locator("//ytd-guide-entry-renderer[@class='style-scope ytd-guide-section-renderer']").filter({ visible: true });

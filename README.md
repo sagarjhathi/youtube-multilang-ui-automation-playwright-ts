@@ -300,6 +300,7 @@ The expected data was captured from India. GitHub's runners are in the US, so me
 This tests a page that the project does not control, so some failures are not bugs in the tests:
 
 - YouTube changes menus without notice. For example "YouTube Music" and "YouTube TV" appear in the side menu in some runs and not in others, so the first test leaves both out of its comparison. "YouTube Labs" appeared in the same way and is treated as optional too, until several runs show whether it belongs in the expected data.
+- YouTube serves the search box in two forms per browser session: the usual `<input>` and the "Ask YouTube" form, a `<textarea role="combobox">` (nightly run #157; the first attempt of one test waited 30 s for the old form and only the whole-test retry passed). The page object finds both with one locator (offline test P9).
 - The side menu can still be filling up right after a language switch (one run read only the first 5 entries). The menu is read again until the text is the same on 3 reads in a row, about a second per read.
 - A language switch reloads the whole page, and some languages (Greek in particular) sometimes load slowly or hang.
 - Long loops of many language switches can fail at a different place from run to run. LoopGuard (above) retries the failed language once and keeps going, so one bad language no longer hides the rest.

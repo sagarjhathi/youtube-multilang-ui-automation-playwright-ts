@@ -549,6 +549,27 @@ test("P8 layout check: a More row that is drawn late is waited for, a usual menu
     await expect(landing.isNewSideMenuLayout()).rejects.toThrow("Could not tell the side menu layout");
 });
 
+test("P9 search box: the usual <input> and the \"Ask YouTube\" <textarea> are both found and typed into, another field is not taken", async ({ page }) => {
+    // nightly run #157: the box was a <textarea>, the locator wanted an <input>, and openLandingPage waited 30 s for nothing
+    const landing = new YtLandingPage(page);
+    const inputBox = '<input class="ytSearchboxComponentInput yt-searchbox-input title" name="search_query" placeholder="Search">';
+    const textareaBox = '<textarea class="ytSearchboxComponentInput ytSearchboxComponentInputTextArea yt-searchbox-input title" name="search_query" role="combobox" rows="1" placeholder="Search or ask a question"></textarea>';
+
+    await page.setContent(inputBox);
+    await landing.searchBox.waitFor({ timeout: 2000 });
+    await landing.typeInSearchBox("youtube");
+    expect(await landing.searchBox.inputValue(), "the usual input").toBe("youtube");
+
+    await page.setContent(textareaBox);
+    await landing.searchBox.waitFor({ timeout: 2000 });
+    await landing.typeInSearchBox("youtube");
+    expect(await landing.searchBox.inputValue(), "the Ask YouTube textarea").toBe("youtube");
+
+    // other fields of the page are not the search box (a wrong box typed into would be a silent wrong test)
+    await page.setContent('<input class="someOtherInput" placeholder="Search"><textarea class="comment-box"></textarea><textarea class="ytSearchboxComponentInput">no yt-searchbox-input class</textarea>');
+    expect(await landing.searchBox.count()).toBe(0);
+});
+
 test("P5 the item loop, end to end: an empty settings read plus a failing click are repeated and the test passes", async ({ page }) => {
     // the Vietnamese case of run #47 on a fake page: attempt 1 reads an empty text (failed check) and then a click fails
     const landing = new YtLandingPage(page);
