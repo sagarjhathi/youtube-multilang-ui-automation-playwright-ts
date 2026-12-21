@@ -56,7 +56,7 @@ npx playwright show-report                                                      
 
 Notes:
 - `npx playwright test` with no file runs every spec in `tests/`: the 9 tests of `YtMasterSafeActions.spec.ts` and the offline `FallbackMechanisms.spec.ts`. Give a file path to run only one.
-- A full run of all languages takes a while: each long test needs about 20 to 30 minutes.
+- A full run of all languages takes a while: locally each long test needed about 20 to 30 minutes (measured in November 2026); on CI each took about 5 to 10 minutes (nightly run #157: 4.6 to 9.5 minutes, read from its report).
 - Headless is on by default (`headless: true` in `playwright.config.ts`). Set it to `false` to watch the browser.
 
 ### Fallback tests (do the retry mechanisms really work?)
@@ -147,7 +147,7 @@ The expected texts are looked up by language name (`readJsonByName` in `utils/Re
 }
 ```
 
-The test fills each placeholder with each of its options (3 x 2 = 6 texts here; `""` means the entry is missing) and the page text has to equal one of them. The first option of each list is the usual one: a failure is shown against it. The log says which version matched, for example `version: slot=Regstreeks premium=YouTube Premium`. To allow a new form, add its text to the list in the data file (for example a new promo wording to `premium`); no code changes. `YouTube Music`, `YouTube TV` and `YouTube Labs` are removed from both sides before comparing.
+The test fills each placeholder with each of its options (3 x 2 = 6 texts here; the real row also has a `charts` list and an `Expected Text New Layout` for the new menu, but this usual text has no `{charts}`, so it stays at 6; `""` means the entry is missing) and the page text has to equal one of them. The first option of each list is the usual one: a failure is shown against it. The log says which version matched, for example `version: slot=Regstreeks premium=YouTube Premium`. To allow a new form, add its text to the list in the data file (for example a new promo wording to `premium`); no code changes. `YouTube Music`, `YouTube TV` and `YouTube Labs` are removed from both sides before comparing.
 
 **Two layouts.** YouTube serves one of two expanded side menus per browser session (seen on CI runs #142, #147, #148, #150, #152 and #153, on a local run, and in the Java twin). The usual one lists Home, Shorts, Subscriptions, You, History, ... Report history. The new one lists only Home, Shorts and Subscriptions and folds the rest behind a "More" row (YouTube Premium, Music, Kids, ..., Memberships; no You, History or Report history). The test asks the page which one it shows, opens "More" once in the new menu (clicking it again would fold it), and compares against the matching column: `Expected Text` for the usual menu, `Expected Text New Layout` for the new one. The page draws the menu entry by entry, so the check waits until it is sure: a More row means new, more than 3 usual entries means usual, and if neither shows up within 8 seconds it is an error that retries the language (nightly run #155 once took a menu that was still being drawn for the usual one; offline test P8). Each column accepts only its own menu; the offline tests H7 to H9 check that the two never accept each other's text. The new text uses `{premium}` (and `{home}` for Azərbaycan) from the same `Alternatives`, but never `{slot}`: the Live entry is written out in the text. It also has an optional `{charts}` right after the Live entry (`"charts": ["", "<word>"]`: the entry is missing or shown, in the language of the page): some sessions show a "Charts" entry there, others do not (first seen in the Java twin's nightly #705). A wrong place or a doubled entry is still rejected; the usual text has no `{charts}`. The log line `Side menu layout | <language> | new|usual` shows which one was read, and the summary counts `new layout`. The new texts were first captured live in the Java twin (India) and matched CI run #148 (US) on all 53 languages. When a run shows another wording of the new menu, add it to `Alternatives` (or write it into the text); do not loosen the compare.
 
@@ -161,7 +161,7 @@ The expected text comes from the live site, so it goes out of date when YouTube 
 |---|---|
 | `runForAllLanguages` | `true` runs every language row; `false` runs only `languageCount` rows |
 | `languageCount` | How many languages to run when `runForAllLanguages` is `false` |
-| `runForAllLocations`, `locationCount` | The same two settings for the country (location) tests. Currently `false` and `10`: a local run and a push or pull-request run on CI check 10 locations: the first 5 of each half of the list (Algeria to Austria, and Lithuania onwards). Note that when `runForAllLocations` is `true`, `locationCount` is ignored |
+| `runForAllLocations`, `locationCount` | The same two settings for the country (location) tests. Currently `false` and `10`: a local run and a push or pull-request run on CI check 10 locations: the first 5 of each half of the list (Algeria to Austria, and Lithuania onwards). Note that when `runForAllLocations` is `true`, `locationCount` is ignored. A count of 0 or less, or above the number of rows (for example `locationCount` 200 with 111 locations), stops the test with an error that names the key and both numbers, whether the count comes from the file or from an environment variable |
 | `Url` | Start page |
 | keys ending in `CI` | The same settings for scheduled runs (see below) |
 
@@ -246,7 +246,8 @@ Every test is a long loop over about 50 languages or locations, and each step re
 1. Each language or location runs in its own `try/catch`.
 2. If it throws, the page is brought back to where the loop starts (reload, reopen the language list), and **only that item is run again**.
 3. If the retry passes, it is only logged (`passed on the retry`). The checks that failed in the first attempt are dropped (and counted in the summary), because the retry does them again and its result is the one that counts. A check that fails in an attempt that finishes normally is never dropped. If it fails again, one failure is recorded for that item (`Failed at Dansk (also failed on retry) | ...`) and the loop moves on to the next one.
-4. A passing item resets the failure counts. The loop stops early after 3 environment failures in a row (network error, browser closed) or 5 other failures in a row (missing element, code error), and records `Aborted at X | ... remaining items not checked`.
+4. Opening the language or location list for the NEXT item happens after the item has passed (`prepareNext`). If that step fails, the item that passed is not blamed and not run again: the failure is logged as `Could not get the page ready after X`, the page is brought back once, and the next item carries on (it reports its own failure if the page is still not ready).
+5. A passing item resets the failure counts. The loop stops early after 3 environment failures in a row (network error, browser closed) or 5 other failures in a row (missing element, code error), and records `Aborted at X | ... remaining items not checked`.
 
 **Why it is a good addition**
 

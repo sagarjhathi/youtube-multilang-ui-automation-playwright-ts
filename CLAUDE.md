@@ -15,7 +15,7 @@ Project rules for every AI session in this repository (TypeScript + Playwright).
 - **Who it is for:** the owner (GitHub `sagarjhathi`), as a portfolio and learning project. It is an educational test project, not a scraper or a load tool. It uses the public site the way a visitor does. UNVERIFIED: the owner has not written a terms-of-use position; the project keeps runs small (see rules 3 and section 7).
 - **End goal:** a suite whose failures are real. YouTube changes menus without notice, so the suite tolerates known harmless variations (allowed versions), retries one bad item without hiding the rest (LoopGuard), proves it can fail (canary), and says clearly when a CI run is incomplete (coverage check).
 - **Sister project (other stack):** Java + Selenium + TestNG + Maven, at `C:\Sagar\youtube-multi-language-ui-validator-automation`, GitHub `sagarjhathi/youtube-multilang-ui-automation-selenium-java`, remote named `origin`. **This repo's sessions never edit it.** Read-only is fine. Changes go there through a written prompt (skill `port-to-java-prompt`).
-- **This repo on GitHub:** `sagarjhathi/youtube-multilang-ui-automation-playwright-ts` (renamed; the old name redirects, and the old Pages URL returns 404). The local git remote is still named `youtube-multi-language-ui-validator-automation-play`, **not** `origin`.
+- **This repo on GitHub:** `sagarjhathi/youtube-multilang-ui-automation-playwright-ts` (renamed; the old name redirects, and the old Pages URL returns 404). The local git remote is named `origin` (it was renamed from `youtube-multi-language-ui-validator-automation-play` on 2026-12-21, B-10; the old name may still appear in old notes).
 - **Live report hub:** https://sagarjhathi.github.io/youtube-multilang-ui-automation-playwright-ts/ (HTTP 200 checked 2026-11-22). Playwright report: `.../playwright/index.html`. Canary runs publish under `canary/`.
 
 ## 2. Tech stack
@@ -59,7 +59,7 @@ utils/GenericUtility.ts            small shared helpers on a Page
 utils/RunSize.ts                   how many languages or locations a run checks
 utils/Evidence.ts                  screenshots of failures (kept only where something went wrong, with a text note)
 tests/YtMasterSafeActions.spec.ts  the 9 LIVE tests (run on CI in 4 shards)
-tests/FallbackMechanisms.spec.ts   53 OFFLINE tests on fake pages (no network)
+tests/FallbackMechanisms.spec.ts   56 OFFLINE tests on fake pages (no network)
 .github/workflows/playwright.yml   CI: offline-checks -> test (4 shards) -> merge-reports (+ notify-offline-failure)
 .github/pages/index.html           landing page of the report hub
 docs/                              GIT-IGNORED local notes: HANDOFF (live state), STATUS (counts, backlog), DECISIONS, LESSONS,
@@ -67,7 +67,7 @@ docs/                              GIT-IGNORED local notes: HANDOFF (live state)
 .claude/                           GIT-IGNORED local: settings.json, skills, agents
 ```
 
-**Test counts** (from `npx playwright test --list`, run 2026-12-20): 62 tests in 2 files = 9 live + 53 offline (P8 and P9 new on 2026-12-20, H4c, H4d new on 2026-12-03, D7 and H4e new on 2026-12-05, P6 and P7 new on 2026-12-18, H7 to H11, D8 and D9 new on 2026-12-19; P6 and P7 rewritten on 2026-12-19 for the icon-only collapsed form and the new expanded layout). With `BROWSERS=all` the live spec lists 45 (9 per browser). A real CI report of 2026-11-20 showed 9 of 9 live tests (read from the published Playwright report).
+**Test counts** (from `npx playwright test --list`, run 2026-12-21): 65 tests in 2 files = 9 live + 56 offline (P8 and P9 new on 2026-12-20, L10, P10 and D10 new on 2026-12-21, H4c, H4d new on 2026-12-03, D7 and H4e new on 2026-12-05, P6 and P7 new on 2026-12-18, H7 to H11, D8 and D9 new on 2026-12-19; P6 and P7 rewritten on 2026-12-19 for the icon-only collapsed form and the new expanded layout). With `BROWSERS=all` the live spec lists 45 (9 per browser). A real CI report of 2026-11-20 showed 9 of 9 live tests (read from the published Playwright report).
 
 **Git-ignored:** `docs/`, `.claude/`, `CLAUDE.local.md`, `.env`, `.env.*`, `node_modules/`, `test-results/`, `playwright-report/`, `blob-report/`, `allure-results/`, `allure-report/`. **Tracked:** everything else, including `CLAUDE.md`. Nothing under `docs/` or `.claude/` is tracked (checked with `git ls-files` and `git ls-files -ci --exclude-standard`, both empty on 2026-11-22). Only `CLAUDE.md` is tracked of the agent setup files; the rest are local and ignored, so where they live does not matter.
 
@@ -79,9 +79,9 @@ Run from the repo root. Status: **verified** = run on 2026-11-22; otherwise UNVE
 |---|---|---|
 | Typecheck | `npm run typecheck` (= `tsc --noEmit -p .`, local TypeScript 7.0.2) | **verified**, exit 0 |
 | Lint | none. The repo has no lint tool and no lint script | verified by reading `package.json` |
-| Unit tests | none separate; the OFFLINE suite is the fast check: `npm run offline-checks` (= `playwright test tests/FallbackMechanisms.spec.ts`) | **verified** 2026-12-21: 52 passed + 1 flaky (W1, on purpose), about 40 s (once 2 flaky, B-30) |
+| Unit tests | none separate; the OFFLINE suite is the fast check: `npm run offline-checks` (= `playwright test tests/FallbackMechanisms.spec.ts`) | **verified** 2026-12-21: 55 passed + 1 flaky (W1, on purpose), about 40 s (once 2 flaky, B-30) |
 | One offline test | `npx playwright test tests/FallbackMechanisms.spec.ts -g "H4b"` | **verified** (passed) |
-| List tests | `npm run list-tests` (= `playwright test --list`, 62); `npx playwright test tests/YtMasterSafeActions.spec.ts --list` (9) | **verified** |
+| List tests | `npm run list-tests` (= `playwright test --list`, 65); `npx playwright test tests/YtMasterSafeActions.spec.ts --list` (9) | **verified** |
 | One live case | `npx playwright test tests/YtMasterSafeActions.spec.ts -g "verifyingSearchFilterText$"` | UNVERIFIED today; LIVE, ask first |
 | A shard | `npx playwright test tests/YtMasterSafeActions.spec.ts --shard=1/4` | UNVERIFIED today; LIVE, ask first (this is what CI runs) |
 | Whole live suite | `npx playwright test tests/YtMasterSafeActions.spec.ts` | LIVE, 20-30 min per long test locally; never run it to "check" |
@@ -144,7 +144,7 @@ Machine notes: no `python`, `jq` or `gh` on the owner's PC; use `node` and `curl
 - No loops, big parallel batches or data collection with live runs. One case, after asking.
 - A skip is not a pass, and a green workflow is not proof of testing. (The test step has no `continue-on-error`; only the three Discord steps do. Checked by grep.)
 - Never leave a test that could not check something by a silent early exit or a bare return: throw an error that names the problem, or `test.skip` with a reason.
-- Never put a value that can carry free text (`github.ref_name`, `github.actor`, `github.head_ref`, PR titles, commit messages) inside a workflow `run:` script; pass it through `env:` and read it as a shell variable (a branch name can contain `$(...)`). Values that cannot carry text (`github.run_number`, `github.run_id`, `github.repository`) are safe in `run:`. The workflow has three plain uses (lines 268, 398, 418: `github.token`, `github.repository`, `github.run_number`); none carries free text, so they are optional cleanup, not a rule violation. Do not fix them unasked.
+- Never put a value that can carry free text (`github.ref_name`, `github.actor`, `github.head_ref`, PR titles, commit messages) inside a workflow `run:` script; pass it through `env:` and read it as a shell variable (a branch name can contain `$(...)`). Values that cannot carry text (`github.run_number`, `github.run_id`, `github.repository`) are safe in `run:`. Since 2026-12-21 (B-5) `github.token`, `github.repository` and `github.run_number` are passed through `env:` too, so no `github.*` value is left in a `run:` script; the only `${{ }}` still inside `run:` scripts are the matrix numbers, the boolean `inputs.canary` and `steps.canary.outputs.on` (always true or false), none of which can carry free text. Keep it that way.
 - No secrets or webhook URLs in any file or log. Never print the `YT_PLAYWRIGHT` value.
 - No "TEMPORARY" triggers or temp files left on master.
 - Do not count every `*.zip` in the blob-report folder as shards; `merge-reports` unpacks trace zips into the same folder. Count `-maxdepth 1 -name 'report*.zip'`.
@@ -156,7 +156,7 @@ Machine notes: no `python`, `jq` or `gh` on the owner's PC; use `node` and `curl
 - Do not rename packages, remove dependencies or edit `package.json`, `playwright.config.ts` or the workflow as a side effect of another task.
 - Do not let the README drift: update it in the same session as the code.
 - No `git push --force`, `git reset --hard` or branch deletion unasked.
-- Policy decisions that were deliberate: the collapsed side menu has two forms (D38, owner 2026-12-19; it reverses D37, which made the icon-only form fail on purpose): the usual one with drawn labels, and the icon-only one (Home, Shorts, Subscriptions, More; seen on CI runs #145 to #151) whose words are only the `aria-label` of each entry's `a#endpoint` link. The page object reads whichever it finds and says which, each form has its own expected column (`Expected Text`, `Expected Text New Layout`) and accepts only its own menu; an entry with neither text nor aria-label is still a clear error (stops after 5 items). Do not skip these tests and do not merge the two columns into one list. The Hype/Live swapping side-menu entry is deferred (backlog); the loops are left as 8 repeated copies on purpose (owner, 2026-10-30); do not change SafeActions or the recovery logic without CI evidence.
+- Policy decisions that were deliberate: the collapsed side menu has two forms (D38, owner 2026-12-19; it reverses D37, which made the icon-only form fail on purpose): the usual one with drawn labels, and the icon-only one (Home, Shorts, Subscriptions, More; seen on CI runs #145 to #151) whose words are only the `aria-label` of each entry's `a#endpoint` link. The page object reads whichever it finds and says which, each form has its own expected column (`Expected Text`, `Expected Text New Layout`) and accepts only its own menu; an entry with neither text nor aria-label is still a clear error (stops after 5 items). Do not skip these tests and do not merge the two columns into one list. the loops are left as 8 repeated copies on purpose (owner, 2026-10-30); do not change SafeActions or the recovery logic without CI evidence.
 - Do not modify the Java repo from here.
 
 ## 8. Glossary
