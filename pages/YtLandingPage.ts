@@ -246,23 +246,28 @@ class YtLandingPage {
 
     /** All rows of the open location list that have a text. */
     public async getLocationRows(): Promise<Locator[]> {
+        const started = Date.now();
         await this.locationRows.first().waitFor();
-        const allRows: Locator[] = await this.locationRows.all();
-        const rowsWithText: Locator[] = [];
-        for (const row of allRows) {
-            if ((await row.innerText()).trim() !== "") {
-                rowsWithText.push(row);
-            }
-        }
-        console.log("Fetched the location list, count = " + rowsWithText.length);
+        // The same filter as locationAt, so a position in this list and a position in locationAt always mean the same row.
+        const rowsWithText: Locator[] = await this.locationRows.filter({ hasText: /\S/ }).all();
+        console.log("Fetched the location list, count = " + rowsWithText.length + " in " + (Date.now() - started) + " ms");
         return rowsWithText;
+    }
+
+    /**
+     * The row at this position among the rows that have a text, the same position getLocationRows gives. It is a lazy locator, so no row
+     * is read here: pickLocation used to read the text of every row (about 111 reads) for each of the up to 111 picks of a run.
+     */
+    public locationAt(index: number): Locator {
+        return this.locationRows.filter({ hasText: /\S/ }).nth(index);
     }
 
     /** Clicks the location at this position in the open list, waits for the page to load, and returns the name of the location. */
     public async pickLocation(index: number): Promise<string> {
-        const locations = await this.getLocationRows();
-        const locationName = await locations[index].innerText();
-        await this.safeActions.safeClick(locations[index]);
+        await this.locationRows.first().waitFor();
+        const row = this.locationAt(index);
+        const locationName = await row.innerText();
+        await this.safeActions.safeClick(row);
         await this.waitForPageToLoad();
         return locationName;
     }

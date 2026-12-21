@@ -93,8 +93,8 @@ test.describe(() => {
                 softCheck(actual, expected, 'Side menu text is wrong after switching to "' + language + '"');
 
                 await guard.keepShotIfChecksFailed(language);
-                await landingPage.openLanguageList();
                 guard.itemPassed(language);
+                await guard.prepareNext(language, () => landingPage.openLanguageList(), () => landingPage.reopenLanguageList());
             } catch (e) {
                 if (await guard.retryAfterFailure(language, e, () => landingPage.reopenLanguageList())) {
                     i--;    // run the same language again
@@ -141,8 +141,8 @@ test("verifyingSideMenuLanguage_Expanded", async ({ page }) => {
             checkLanguageAttribute(language, await genericUtility.readHtmlLang(), canary(languages[i]["Expected Attribute"], i, 2));
 
             await guard.keepShotIfChecksFailed(language);
-            await landingPage.openLanguageList();
             guard.itemPassed(language);
+            await guard.prepareNext(language, () => landingPage.openLanguageList(), () => landingPage.reopenLanguageList());
         } catch (e) {
             if (await guard.retryAfterFailure(language, e, () => landingPage.reopenLanguageList())) {
                 i--;
@@ -225,8 +225,8 @@ test.describe(() => {
                 softCheck(actual, expected, 'Collapsed side menu text is wrong after switching to "' + language + '"');
 
                 await guard.keepShotIfChecksFailed(language);
-                await landingPage.openLanguageList();
                 guard.itemPassed(language);
+                await guard.prepareNext(language, () => landingPage.openLanguageList(), () => landingPage.reopenCollapsedLanguageList());
             } catch (e) {
                 if (await guard.retryAfterFailure(language, e, () => landingPage.reopenCollapsedLanguageList())) {
                     i--;
@@ -276,8 +276,8 @@ test("verifyingSideMenuLanguage_Collapsed", async ({ page }) => {
             checkLanguageAttribute(language, await genericUtility.readHtmlLang(), canary(languages[i]["Expected Attribute"], i, 2));
 
             await guard.keepShotIfChecksFailed(language);
-            await landingPage.openLanguageList();
             guard.itemPassed(language);
+            await guard.prepareNext(language, () => landingPage.openLanguageList(), () => landingPage.reopenCollapsedLanguageList());
         } catch (e) {
             if (await guard.retryAfterFailure(language, e, () => landingPage.reopenCollapsedLanguageList())) {
                 i--;
@@ -317,8 +317,8 @@ test("verifyingSettingsMenuLanguage", async ({ page }) => {
             checkLanguageAttribute(language, await genericUtility.readHtmlLang(), canary(languages[i]["Expected Attribute"], i, 2));
 
             await guard.keepShotIfChecksFailed(language);
-            await landingPage.openLanguageList();
             guard.itemPassed(language);
+            await guard.prepareNext(language, () => landingPage.openLanguageList(), () => landingPage.reopenLanguageList());
         } catch (e) {
             if (await guard.retryAfterFailure(language, e, () => landingPage.reopenLanguageList())) {
                 i--;
@@ -375,8 +375,8 @@ test("verifyingCountryCodeOnLogo_Algeria_to_Liechtenstein", async ({ page }) => 
             softCheck(detectedCode.trim(), expectedCode.trim(), 'Country code is wrong after choosing location "' + locationName + '"');
 
             await guard.keepShotIfChecksFailed(locationName);
-            await landingPage.openLocationList();
             guard.itemPassed(locationName);
+            await guard.prepareNext(locationName, () => landingPage.openLocationList(), () => landingPage.reopenLocationList());
         } catch (e) {
             if (await guard.retryAfterFailure(locationName, e, () => landingPage.reopenLocationList())) {
                 i--;
@@ -426,8 +426,8 @@ test("verifyingCountryCodeOnLogo_Lithuania_to_Zimbabwe", async ({ page }) => {
             softCheck(detectedCode.trim(), expectedCode.trim(), 'Country code is wrong after choosing location "' + locationName + '"');
 
             await guard.keepShotIfChecksFailed(locationName);
-            await landingPage.openLocationList();
             guard.itemPassed(locationName);
+            await guard.prepareNext(locationName, () => landingPage.openLocationList(), () => landingPage.reopenLocationList());
         } catch (e) {
             if (await guard.retryAfterFailure(locationName, e, () => landingPage.reopenLocationList())) {
                 i--;

@@ -16,6 +16,7 @@ export function languageCountToRun(fullRowCount: number): number {
     const runForAllLanguages = getBoolean("runForAllLanguages" + suffix, false);
     const languageCount = getInt("languageCount" + suffix);
     requireCountOfAtLeastOne(runForAllLanguages, "languageCount" + suffix, languageCount);
+    requireCountWithinRows(runForAllLanguages, "languageCount" + suffix, languageCount, fullRowCount);
 
     return resolveIterationCount(runForAllLanguages, languageCount, fullRowCount);
 }
@@ -26,6 +27,7 @@ export function locationCountToRun(fullRowCount: number): number {
     const runForAllLocations = getBoolean("runForAllLocations" + suffix, false);
     const locationCount = getInt("locationCount" + suffix);
     requireCountOfAtLeastOne(runForAllLocations, "locationCount" + suffix, locationCount);
+    requireCountWithinRows(runForAllLocations, "locationCount" + suffix, locationCount, fullRowCount);
 
     return resolveIterationCount(runForAllLocations, locationCount, fullRowCount);
 }
@@ -49,6 +51,13 @@ export function locationRange(half: "first" | "second", count: number, total: nu
 function requireCountOfAtLeastOne(runForAll: boolean, key: string, count: number): void {
     if (!runForAll && count < 1) {
         throw new Error("Run setting \"" + key + "\" must be 1 or more but is \"" + count + "\" (runForAll is off)");
+    }
+}
+
+/** A count above the number of rows would send the loop past the end of the data, so it stops the test with the numbers in the message instead of a crash on a row that does not exist. Not needed when "run for all" is on. */
+function requireCountWithinRows(runForAll: boolean, key: string, count: number, fullRowCount: number): void {
+    if (!runForAll && count > fullRowCount) {
+        throw new Error("Run setting \"" + key + "\" is " + count + " but there are only " + fullRowCount + " rows (runForAll is off); lower it or turn runForAll on");
     }
 }
 

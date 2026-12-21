@@ -321,6 +321,33 @@ test("L9 LoopGuard: counters are kept per item, a retried item is counted once",
     expect(logged("detection skipped: 2")).toBe(false);
 });
 
+test("L10 LoopGuard.prepareNext: a list that does not open after a PASSED item is not blamed on it, the item is not run again, the recovery runs once", async () => {
+    const guard = new LoopGuard();
+    let recoveries = 0;
+    const ran: Record<string, number> = {};
+
+    // item "a" passes, then opening the list for the next item fails once
+    for (const item of ["a", "b"]) {
+        ran[item] = (ran[item] ?? 0) + 1;
+        guard.itemPassed(item);
+        await guard.prepareNext(item, async () => { if (item === "a") throw new Error("Click failed after 3 attempts"); }, async () => { recoveries++; });
+    }
+    guard.logSummary(2);
+
+    expect(ran, "no item was run twice").toEqual({ a: 1, b: 1 });
+    expect(recoveries, "the recovery ran once, only for the failed step (item b's step passed and needed none)").toBe(1);
+    expect(logged("Could not get the page ready after a, for the next item | Click failed after 3 attempts")).toBe(true);
+    expect(logged("a failed |"), "the passed item is not reported as failed").toBe(false);
+    expectNoFailures();
+
+    // the recovery fails as well: logged, no exception, the loop goes on (the next item reports it under its own name)
+    logs.length = 0;
+    await guard.prepareNext("c", async () => { throw new Error("step failed"); }, async () => { throw new Error("reload failed too"); });
+    expect(logged("Could not recover the page | reload failed too")).toBe(true);
+    expect(guard.shouldStop()).toBe(false);
+    expectNoFailures();
+});
+
 
 // ================================================================ P: page-state helpers (fake YouTube page)
 
@@ -568,6 +595,26 @@ test("P9 search box: the usual <input> and the \"Ask YouTube\" <textarea> are bo
     // other fields of the page are not the search box (a wrong box typed into would be a silent wrong test)
     await page.setContent('<input class="someOtherInput" placeholder="Search"><textarea class="comment-box"></textarea><textarea class="ytSearchboxComponentInput">no yt-searchbox-input class</textarea>');
     expect(await landing.searchBox.count()).toBe(0);
+});
+
+test("P10 location rows: the lazy row at a position is the same row getLocationRows gives (rows without text and hidden rows left out)", async ({ page }) => {
+    // B-13: pickLocation used to read every row for each pick; locationAt finds the row without reading any
+    const landing = new YtLandingPage(page);
+    const row = (text: string, style = "") => '<ytd-compact-link-renderer style="display:block;height:20px;' + style + '" onclick="window.picked = this.innerText.trim()">' + text + '</ytd-compact-link-renderer>';
+    await page.setContent('<yt-multi-page-menu-section-renderer class="style-scope ytd-multi-page-menu-renderer">' +
+      row("Algeria") + row("   ") + row("Belgium") + row("Hidden", "display:none") + row("") + row("Chile") + row("Denmark") + '</yt-multi-page-menu-section-renderer>');
+
+    const rows = await landing.getLocationRows();
+    expect(rows.length, "rows with a text that are visible").toBe(4);
+    for (let k = 0; k < rows.length; k++) {
+        expect((await landing.locationAt(k).innerText()).trim(), "position " + k).toBe((await rows[k].innerText()).trim());
+    }
+    expect((await landing.locationAt(2).innerText()).trim()).toBe("Chile");
+    expect(await landing.locationAt(4).count(), "a position past the end is no row").toBe(0);
+
+    await landing.locationAt(2).click();
+    expect(await page.evaluate(() => (window as unknown as { picked?: string }).picked), "the click lands on the same row").toBe("Chile");
+    expect(logged("Fetched the location list, count = 4 in ")).toBe(true);
 });
 
 test("P5 the item loop, end to end: an empty settings read plus a failing click are repeated and the test passes", async ({ page }) => {
@@ -1158,6 +1205,40 @@ test("D6 a count that is not a number, or below 1 while run-for-all is off, stop
         process.env.runForAllLocations = "true";
         process.env.locationCount = "0";
         expect(locationCountToRun(111), "the count is ignored when run-for-all is on").toBe(111);
+    } finally {
+        keys.forEach((key, i) => {
+            if (saved[i] === undefined) delete process.env[key]; else process.env[key] = saved[i];
+        });
+    }
+});
+
+test("D10 a count above the number of rows, while run-for-all is off, stops with an error that gives both numbers", async () => {
+    const keys = ["IS_CRON", "runForAllLanguages", "languageCount", "runForAllLocations", "locationCount", "runForAllLanguagesCI", "languageCountCI"];
+    const saved = keys.map(key => process.env[key]);
+    try {
+        process.env.IS_CRON = "false";
+        process.env.runForAllLanguages = "false";
+        process.env.runForAllLocations = "false";
+
+        process.env.locationCount = "200";
+        expect(() => locationCountToRun(111)).toThrow('"locationCount" is 200 but there are only 111 rows');
+        process.env.languageCount = "54";
+        expect(() => languageCountToRun(53)).toThrow('"languageCount" is 54 but there are only 53 rows');
+
+        // exactly the number of rows is fine, and so is a count above it while run-for-all is on (the count is ignored then)
+        process.env.locationCount = "111";
+        process.env.languageCount = "53";
+        expect(locationCountToRun(111)).toBe(111);
+        expect(languageCountToRun(53)).toBe(53);
+        process.env.runForAllLocations = "true";
+        process.env.locationCount = "200";
+        expect(locationCountToRun(111)).toBe(111);
+
+        // a scheduled run reads the CI keys: the message names the CI key
+        process.env.IS_CRON = "true";
+        process.env.runForAllLanguagesCI = "false";
+        process.env.languageCountCI = "99";
+        expect(() => languageCountToRun(53)).toThrow('"languageCountCI" is 99 but there are only 53 rows');
     } finally {
         keys.forEach((key, i) => {
             if (saved[i] === undefined) delete process.env[key]; else process.env[key] = saved[i];

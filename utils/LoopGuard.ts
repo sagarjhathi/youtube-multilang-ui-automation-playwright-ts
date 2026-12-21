@@ -104,6 +104,26 @@ export class LoopGuard {
         this.otherFailures = 0;
     }
 
+    /**
+     * Call it right after itemPassed(), to get the page ready for the NEXT item (for example open the language list). The item that just
+     * passed is not at fault if this fails: it is not run again and not counted as failed. The failure is logged with the passed item named
+     * as "after X", the recovery runs once, and the loop goes on; if the page is still not ready, the next item fails on its own and is
+     * reported under its own name.
+     */
+    public async prepareNext(passedItem: string, step: () => Promise<void>, recovery: Recovery): Promise<void> {
+        try {
+            await step();
+        } catch (error) {
+            console.log("Could not get the page ready after " + passedItem + ", for the next item | " + this.describe(error));
+            await this.shot("not-ready-after", passedItem);
+            try {
+                await recovery();
+            } catch (recoveryError) {
+                console.log("Could not recover the page | " + this.describe(recoveryError));
+            }
+        }
+    }
+
     /** @returns true if the same item should be run again, false to move on to the next one */
     public async retryAfterFailure(item: string, error: unknown, recovery: Recovery): Promise<boolean> {
         console.log(item + " failed | " + this.describe(error));
