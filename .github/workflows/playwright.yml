@@ -261,11 +261,14 @@ jobs:
 
       - name: Start an empty site folder (first run only)
         if: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/master' && steps.pages_branch.outputs.exists != 'true' }}
+        env:
+          SITE_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
         run: |
           mkdir site
           cd site
           git init
-          git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          git remote add origin "https://x-access-token:${SITE_TOKEN}@github.com/${REPOSITORY}.git"
 
       - name: Copy previous Allure history (for trend graphs)
         if: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/master' }}
@@ -380,6 +383,8 @@ jobs:
       # Pull requests only build the reports; only runs on master publish (a manual run on another branch keeps its reports as artifacts, so it cannot replace the live hub).
       - name: Publish to gh-pages
         if: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/master' }}
+        env:
+          RUN_NUMBER: ${{ github.run_number }}
         run: |
           cd site
           if [ "${{ steps.canary.outputs.on }}" = "true" ]; then
@@ -395,7 +400,7 @@ jobs:
             cp -r ../allure-report allure
             cp ../.github/pages/index.html index.html
             # Fill in the hub page: the run info, and the red box (empty when the check found no problem).
-            RUN_INFO="Run #${{ github.run_number }} - commit ${GITHUB_SHA::7} - $(date -u +'%Y-%m-%d %H:%M UTC')"
+            RUN_INFO="Run #${RUN_NUMBER} - commit ${GITHUB_SHA::7} - $(date -u +'%Y-%m-%d %H:%M UTC')"
             RED_BOX=""
             if [ -s ../coverage-message.txt ]; then
               RED_BOX="<div class=\"warning\"><strong>This run has problems</strong> $(cat ../coverage-message.txt)</div>"$'\n'
@@ -423,7 +428,7 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git checkout --orphan latest 2>/dev/null || git checkout -B latest
           git add -A
-          git commit -m "Publish reports from run #${{ github.run_number }}"
+          git commit -m "Publish reports from run #${RUN_NUMBER}"
           git push --force origin latest:gh-pages
 
       # Last on purpose, after the publish. It does not fail the job: the reports are published either way,
