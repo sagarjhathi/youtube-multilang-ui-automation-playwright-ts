@@ -116,5 +116,6 @@ export function logComparison(what: string, language: string, actual: string, ex
 export function checkLanguageAttribute(language: string, detectedAttribute: string | null, expectedAttribute: string) {
     console.log(language + "  detected lang attribute: " + detectedAttribute + "  expected lang attribute: " + expectedAttribute);
 
+    // Case is ignored on purpose: the code is what matters ("en-us" and "en-US" are the same language). A different code still fails.
     softCheck((detectedAttribute || "").toLowerCase(), expectedAttribute.toLowerCase(), '<html lang> attribute is wrong after switching to "' + language + '"');
 }

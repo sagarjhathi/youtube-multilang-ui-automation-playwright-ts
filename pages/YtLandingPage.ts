@@ -160,6 +160,10 @@ class YtLandingPage {
             await this.sideMenuButton.click();
             await this.expandedSideMenuEntries.first().waitFor({ timeout: 5000 }).catch(() => {});
         }
+        // Without this the caller went on with a collapsed menu and a later check blamed the layout, not the menu that never opened.
+        if ((await menuButton.getAttribute("aria-pressed")) !== "true") {
+            throw new Error("Side menu did not expand after 2 clicks on the menu button (aria-pressed is still not true)");
+        }
     }
 
     /**

@@ -1318,3 +1318,19 @@ test("S4 evidence: names are safe, the limit holds and a closed page never break
     await attachShot(page, "check-failed", "Deutsch", 1);   // must not throw
     expect(pictures()).toBe(15);
 });
+
+test("P11 expand side menu: a menu that opens is fine; a button that never opens it is a clear error", async ({ page }) => {
+    const landing = new YtLandingPage(page);
+    // one visible entry is always there, so the helper does not wait its 5 s for entries to appear
+    const entry = '<ytd-guide-entry-renderer class="style-scope ytd-guide-section-renderer" style="display:block;height:20px">Home</ytd-guide-entry-renderer>';
+    const button = (toggles: boolean) => '<div id="guide-button" style="display:block;width:40px;height:20px"><button id="b" aria-pressed="false" style="width:40px;height:20px">menu</button></div>' +
+      '<ytd-topbar-logo-renderer id="logo">logo</ytd-topbar-logo-renderer>' + entry +
+      (toggles ? '<script>document.getElementById("guide-button").addEventListener("click", () => document.getElementById("b").setAttribute("aria-pressed", "true"));</script>' : "");
+
+    await page.setContent(button(true));
+    await landing.expandSideMenuIfCollapsed();                 // must not throw
+    expect(await page.locator("#b").getAttribute("aria-pressed")).toBe("true");
+
+    await page.setContent(button(false));
+    await expect(landing.expandSideMenuIfCollapsed()).rejects.toThrow("Side menu did not expand after 2 clicks");
+});
