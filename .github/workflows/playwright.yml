@@ -49,8 +49,8 @@ on:
         type: boolean
         default: false
   schedule:
-    # every night at 01:43 IST (GitHub cron runs in UTC: 20:13 UTC the evening before = 01:43 IST), an off-peak odd minute chosen to avoid delayed or skipped scheduled runs
-    - cron: "13 20 * * *"
+    # every night at 02:07 IST (GitHub cron runs in UTC: 20:37 UTC the evening before = 02:07 IST), an off-peak odd minute chosen to avoid delayed or skipped scheduled runs (moved from minute 13 on 2026-12-23: the runs of 12-22 and 12-23 started 4 to 6 hours late)
+    - cron: "37 20 * * *"
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
